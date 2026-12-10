@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>ip calc: ipv4 and ipv6 subnet calculator | adiew</title>
+  <meta name="description" content="free ipv4 and ipv6 subnet calculator: cidr, netmask, wildcard, binary view, vlsm planner, range to cidr and aws, azure and gcp reserved addresses.">
+  <meta name="author" content="adiew">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://adi3www.fun/tools/ip/">
+
+  <!-- open graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="adiew">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="ip calc: ipv4 and ipv6 subnet calculator">
+  <meta property="og:description" content="ipv4 and ipv6 subnet calculator with vlsm, cidr merge and cloud reserved addresses.">
+  <meta property="og:url" content="https://adi3www.fun/tools/ip/">
+  <meta property="og:image" content="https://adi3www.fun/tools/ip/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="adiew / ip calc - ipv4 and ipv6 subnet calculator.">
+
+  <!-- x / twitter card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@adi3www">
+  <meta name="twitter:creator" content="@adi3www">
+  <meta name="twitter:title" content="ip calc: ipv4 and ipv6 subnet calculator">
+  <meta name="twitter:description" content="ipv4 and ipv6 subnet calculator with vlsm, cidr merge and cloud reserved addresses.">
+  <meta name="twitter:image" content="https://adi3www.fun/tools/ip/social-preview.png">
+  <meta name="twitter:image:alt" content="adiew / ip calc - ipv4 and ipv6 subnet calculator.">
+
+  <!-- icons & theme -->
+  <meta name="theme-color" content="#353535">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tools/ip/ip.css">
+  <script src="/i18n.js"></script>
+
+  <!-- structured data (seo) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "ip calc",
+        "description": "ipv4 and ipv6 subnet calculator: cidr, netmask, wildcard, binary view, subnet splitter, vlsm planner, range to cidr, aggregation and cloud reserved addresses.",
+        "url": "https://adi3www.fun/tools/ip/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "adiew",
+          "url": "https://adi3www.fun/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "adiew",
+            "item": "https://adi3www.fun/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "tools",
+            "item": "https://adi3www.fun/tools/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "ip calc",
+            "item": "https://adi3www.fun/tools/ip/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- google tag -->
+  <script src="/gtag-init.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PDQCGPMB"></script>
+</head>
+<body class="page-sub page-wide">
+  <main>
+    <div class="topbar">
+      <nav class="crumb" aria-label="breadcrumb" data-i-aria-label="nav.crumb"><a href="/">adiew</a> / <a href="/tools/">tools</a> / ip calc</nav>
+      <button type="button" class="lang-btn" data-lang-toggle aria-label="ganti ke bahasa indonesia"><span class="lang-label" lang="id">bahasa</span></button>
+    </div>
+
+    <div class="head">
+      <h1>ip calc</h1>
+      <p class="bio"><span class="t t-ip"><span class="t-text" data-i="ip.bio">ipv4 &amp; ipv6 subnet calculator</span><span class="cursor" aria-hidden="true"></span></span></p>
+    </div>
+
+    <hr>
+
+    <noscript><p class="err">this calculator needs javascript.</p></noscript>
+
+    <div class="tabs" id="tabs">
+      <button type="button" class="tab on" data-tab="calc" aria-pressed="true" data-i="ip.tab.calc">[ calc ]</button>
+      <button type="button" class="tab" data-tab="subnet" aria-pressed="false">[ subnet ]</button>
+      <button type="button" class="tab" data-tab="vlsm" aria-pressed="false">[ vlsm ]</button>
+      <button type="button" class="tab" data-tab="range" aria-pressed="false" data-i="ip.tab.range">[ range ]</button>
+      <button type="button" class="tab" data-tab="check" aria-pressed="false" data-i="ip.tab.check">[ check ]</button>
+    </div>
+
+    <section class="pane" id="pane-calc">
+      <label><span data-i="ip.calc.label">address or network</span><input id="calc-in" placeholder="192.168.0.1/24 or 2001:db8::/32" data-i-placeholder="ip.calc.ph" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <p class="hint" data-i="ip.calc.hint">cidr (/24), netmask (255.255.255.0) or wildcard (0.0.0.255). ipv6 works too. no mask means a single host.</p>
+      <div class="chips" data-chips="calc"></div>
+    </section>
+
+    <section class="pane" id="pane-subnet" hidden>
+      <label>network<input id="sub-net" placeholder="10.0.0.0/16" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="grid">
+        <label><span data-i="ip.sub.prefix">new prefix or netmask</span><input id="sub-prefix" placeholder="/20" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label><span data-i="ip.sub.count">or number of subnets</span><input id="sub-count" placeholder="8" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      </div>
+      <p class="hint" data-i="ip.sub.hint">a longer prefix splits the network into subnets. a shorter prefix finds the supernet that contains it.</p>
+      <div class="chips" data-chips="subnet"></div>
+    </section>
+
+    <section class="pane" id="pane-vlsm" hidden>
+      <label><span data-i="ip.vlsm.net">parent network (ipv4)</span><input id="vlsm-net" placeholder="10.0.0.0/16" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label><span data-i="ip.vlsm.req">subnets needed, one per line (name and hosts)</span><textarea id="vlsm-req" rows="6" placeholder="lan 500&#10;servers 120&#10;dmz 30&#10;wan 2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+      <label><span data-i="ip.vlsm.model">reserved addresses per subnet</span>
+        <select id="vlsm-model">
+          <option value="std" data-i="ip.vlsm.std">standard (network + broadcast)</option>
+          <option value="aws" data-i="ip.vlsm.aws">aws vpc (5 reserved)</option>
+          <option value="azure" data-i="ip.vlsm.azure">azure vnet (5 reserved)</option>
+          <option value="gcp" data-i="ip.vlsm.gcp">google cloud (4 reserved)</option>
+        </select>
+      </label>
+      <p class="hint" data-i="ip.vlsm.hint">the planner places the biggest subnets first so nothing fragments, and shows what is left.</p>
+      <div class="chips" data-chips="vlsm"></div>
+    </section>
+
+    <section class="pane" id="pane-range" hidden>
+      <label><span data-i="ip.range.label">ranges, cidrs or addresses, one per line</span><textarea id="range-in" rows="6" placeholder="10.0.0.1 - 10.0.0.6&#10;192.168.0.0/24&#10;192.168.1.0/24" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+      <p class="hint" data-i="ip.range.hint">turns ranges into the smallest list of cidr blocks and merges overlapping or neighbouring blocks. ipv4 and ipv6 can be mixed.</p>
+      <div class="chips" data-chips="range"></div>
+    </section>
+
+    <section class="pane" id="pane-check" hidden>
+      <div class="grid">
+        <label><span data-i="ip.chk.a">first</span><input id="chk-a" placeholder="10.0.0.0/8" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label><span data-i="ip.chk.b">second</span><input id="chk-b" placeholder="10.1.2.0/24" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      </div>
+      <p class="hint" data-i="ip.chk.hint">does one block contain the other, or do they overlap? a single address works as well, so you can test if an ip is inside a network.</p>
+      <div class="chips" data-chips="check"></div>
+    </section>
+
+    <hr>
+
+    <div id="out" aria-live="polite"></div>
+
+    <hr>
+
+    <section class="about">
+      <h2 data-i="how">how it works</h2>
+      <p data-i="ip.p1">an address and a netmask are just numbers. the network address is the address with all host bits set to zero (address and netmask). the last address is the address with all host bits set to one. in the binary rows, bright bits belong to the network, dim bits to the host, and highlighted bits are the ones a split borrows.</p>
+      <p data-i="ip.p2">classful networks (class a, b, c) were retired by cidr in 1993, so there is no default mask here. no mask simply means a single host. a /31 is a valid two-host link (RFC 3021) and a /32 is one host. in ipv6 there is no broadcast, every address in the block is usable, and a /64 is the normal size for a lan.</p>
+      <p data-i="ip.p3">cloud providers hold back addresses in every subnet: aws and azure reserve 5, google cloud reserves 4. the smallest subnet is /28 on aws and /29 on azure and google cloud. the vlsm planner and the calc tab use these numbers.</p>
+      <p data-i="ip.p4">everything you type is processed in your browser and not sent to me. your inputs live in the page link (after the #), so you can copy the link to share a result. visits to this page are counted with google analytics.</p>
+      <p data-i="ip.p5">inspired by the classic ipcalc by krischan jodies (jodies.de/ipcalc), rebuilt from the public rfcs with ipv6, vlsm and cloud rules added. results are for planning, double check before you change a production network. see also: <a href="/tools/dca/">dca calc</a>, <a href="/tools/be/">break even calc</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <nav class="footer-nav" aria-label="site navigation" data-i-aria-label="nav.site">
+      <a href="/"><span class="b" aria-hidden="true">[ </span><span data-i="nav.home">home</span><span class="b" aria-hidden="true"> ]</span></a>
+      <a href="/about/"><span class="b" aria-hidden="true">[ </span><span data-i="nav.about">about</span><span class="b" aria-hidden="true"> ]</span></a>
+      <a href="/journal/"><span class="b" aria-hidden="true">[ </span>journal<span class="b" aria-hidden="true"> ]</span></a>
+      <a href="/tools/"><span class="b" aria-hidden="true">[ </span>tools<span class="b" aria-hidden="true"> ]</span></a>
+      <details class="fm">
+        <summary><span class="b" aria-hidden="true">[ </span>links <span class="pm" aria-hidden="true"></span><span class="b" aria-hidden="true"> ]</span></summary>
+        <div class="fm-menu">
+          <a href="https://x.com/adi3www" target="_blank" rel="noopener noreferrer">x</a>
+          <a href="https://t.me/adi3wwwfun" target="_blank" rel="noopener noreferrer">telegram</a>
+          <a href="https://pump.fun/u/adi3www" target="_blank" rel="noopener noreferrer sponsored">pump.fun <span class="ref">ref</span></a>
+          <a href="https://trade.padre.gg/rk/adi3www" target="_blank" rel="noopener noreferrer sponsored">terminal <span class="ref">ref</span></a>
+          <a href="https://t.me/based_eth_bot?start=r_adi3www" target="_blank" rel="noopener noreferrer sponsored">basedbot <span class="ref">ref</span></a>
+          <a href="https://open.spotify.com/user/31kq6tck5pgbsc7tm3xl42gslgkq" target="_blank" rel="noopener noreferrer">spotify</a>
+        </div>
+      </details>
+    </nav>
+    <p>© 2026 <a href="/">adiew</a></p>
+  </footer>
+
+  <script type="module" src="/tools/ip/ui.js"></script>
+</body>
+</html>

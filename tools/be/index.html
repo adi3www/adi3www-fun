@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>break even calc: gain needed to recover a loss | adiew</title>
+  <meta name="description" content="down bad? see how much a coin needs to pump to get back to break even by market cap or loss percentage.">
+  <meta name="author" content="adiew">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://adi3www.fun/tools/be/">
+
+  <!-- open graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="adiew">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="break even calc: gain needed to recover a loss">
+  <meta property="og:description" content="down bad? see how much it needs to pump to get back to even.">
+  <meta property="og:url" content="https://adi3www.fun/tools/be/">
+  <meta property="og:image" content="https://adi3www.fun/tools/be/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="adiew / break even calc - down bad? get back to even.">
+
+  <!-- x / twitter card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@adi3www">
+  <meta name="twitter:creator" content="@adi3www">
+  <meta name="twitter:title" content="break even calc: gain needed to recover a loss">
+  <meta name="twitter:description" content="down bad? see how much it needs to pump to get back to even.">
+  <meta name="twitter:image" content="https://adi3www.fun/tools/be/social-preview.png">
+  <meta name="twitter:image:alt" content="adiew / break even calc - down bad? get back to even.">
+
+  <!-- icons & theme -->
+  <meta name="theme-color" content="#353535">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/i18n.js"></script>
+
+  <!-- structured data (seo) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "break even calc",
+        "description": "crypto and memecoin break-even recovery calculator by market cap or drawdown percentage.",
+        "url": "https://adi3www.fun/tools/be/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "adiew",
+          "url": "https://adi3www.fun/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "adiew",
+            "item": "https://adi3www.fun/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "tools",
+            "item": "https://adi3www.fun/tools/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "break even calc",
+            "item": "https://adi3www.fun/tools/be/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- google tag -->
+  <script src="/gtag-init.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PDQCGPMB"></script>
+</head>
+<body class="page-sub">
+  <main>
+    <div class="topbar">
+      <nav class="crumb" aria-label="breadcrumb" data-i-aria-label="nav.crumb"><a href="/">adiew</a> / <a href="/tools/">tools</a> / break even calc</nav>
+      <button type="button" class="lang-btn" data-lang-toggle aria-label="ganti ke bahasa indonesia"><span class="lang-label" lang="id">bahasa</span></button>
+    </div>
+
+    <div class="head">
+      <h1>break even calc</h1>
+      <p class="bio"><span class="t t-be"><span class="t-text" data-i="be.bio">down bad? get back to even.</span><span class="cursor" aria-hidden="true"></span></span></p>
+    </div>
+
+    <hr>
+
+    <noscript><p class="err">this calculator needs javascript.</p></noscript>
+
+    <div class="tabs">
+      <button type="button" class="tab on" data-mode="mc" aria-pressed="true" data-i="be.tab.mc">[ by mc ]</button>
+      <button type="button" class="tab" data-mode="loss" aria-pressed="false" data-i="be.tab.loss">[ by loss % ]</button>
+    </div>
+
+    <div class="grid" id="p-mc">
+      <label><span data-i="be.avg">avg buy (mc)</span><input id="avg" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label><span data-i="be.now">current mc</span><input id="now" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    </div>
+    <div id="p-loss" hidden>
+      <label><span data-i="be.loss">current loss (%)</span><input id="loss" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    </div>
+    <p class="hint" id="hint" data-i="hint.mc">market cap in usd. you can type k, m or b, like 200k or 1.5m.</p>
+
+    <hr>
+
+    <div id="out" aria-live="polite"></div>
+
+    <hr>
+
+    <section class="about">
+      <h2 data-i="how">how it works</h2>
+      <p data-i="be.p1">a loss is harder to recover than it looks. if a coin drops 50%, it has to go up 100% to get you back to even, because you are now working with half the money.</p>
+      <p data-i="be.p2">the formula: needed gain = loss / (100 - loss). a 50% loss needs +100%. a 75% loss needs +300%. a 90% loss needs +900%.</p>
+      <p data-i="be.p3">use the mc tab to compare your avg buy with the current market cap, or the loss tab if you already know your loss in percent. the multiple is how many times the current price must grow, like 2x for a 50% loss.</p>
+      <p data-i="be.p4">estimates only, before fees and slippage. not financial advice. see also: <a href="/tools/dca/">dca calc</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <nav class="footer-nav" aria-label="site navigation" data-i-aria-label="nav.site">
+      <a href="/"><span class="b" aria-hidden="true">[ </span><span data-i="nav.home">home</span><span class="b" aria-hidden="true"> ]</span></a>
+      <a href="/about/"><span class="b" aria-hidden="true">[ </span><span data-i="nav.about">about</span><span class="b" aria-hidden="true"> ]</span></a>
+      <a href="/journal/"><span class="b" aria-hidden="true">[ </span>journal<span class="b" aria-hidden="true"> ]</span></a>
+      <a href="/tools/"><span class="b" aria-hidden="true">[ </span>tools<span class="b" aria-hidden="true"> ]</span></a>
+      <details class="fm">
+        <summary><span class="b" aria-hidden="true">[ </span>links <span class="pm" aria-hidden="true"></span><span class="b" aria-hidden="true"> ]</span></summary>
+        <div class="fm-menu">
+          <a href="https://x.com/adi3www" target="_blank" rel="noopener noreferrer">x</a>
+          <a href="https://t.me/adi3wwwfun" target="_blank" rel="noopener noreferrer">telegram</a>
+          <a href="https://pump.fun/u/adi3www" target="_blank" rel="noopener noreferrer sponsored">pump.fun <span class="ref">ref</span></a>
+          <a href="https://trade.padre.gg/rk/adi3www" target="_blank" rel="noopener noreferrer sponsored">terminal <span class="ref">ref</span></a>
+          <a href="https://t.me/based_eth_bot?start=r_adi3www" target="_blank" rel="noopener noreferrer sponsored">basedbot <span class="ref">ref</span></a>
+          <a href="https://open.spotify.com/user/31kq6tck5pgbsc7tm3xl42gslgkq" target="_blank" rel="noopener noreferrer">spotify</a>
+        </div>
+      </details>
+    </nav>
+    <p>© 2026 <a href="/">adiew</a></p>
+  </footer>
+
+  <script src="/tools/be/be.js" defer></script>
+</body>
+</html>

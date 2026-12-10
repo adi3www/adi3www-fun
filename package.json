@@ -1,0 +1,9 @@
+{
+  "name": "adi3www-fun",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/test-ip-core.mjs && node scripts/check-site.mjs",
+    "journal": "node scripts/build-journal.mjs"
+  }
+}
