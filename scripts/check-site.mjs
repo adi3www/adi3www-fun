@@ -25,6 +25,7 @@ const PAGES = [
 const LINKS = [
   ['x', 'https://x.com/adi3www', false],
   ['telegram', 'https://t.me/adi3wwwfun', false],
+  ['github', 'https://github.com/adi3www', false],
   ['pump.fun', 'https://pump.fun/u/adi3www', true],
   ['terminal', 'https://trade.padre.gg/rk/adi3www', true],
   ['basedbot', 'https://t.me/based_eth_bot?start=r_adi3www', true],
