@@ -26,7 +26,6 @@ minimalist old-web style personal site and browser-based utility collection. mon
 the links menu on every page. referral links are marked `ref` on the site.
 
 - [x](https://x.com/adi3www)
-- [telegram](https://t.me/adi3wwwfun)
 - [github](https://github.com/adi3www)
 - [pump.fun](https://pump.fun/u/adi3www) (ref)
 - [terminal](https://trade.padre.gg/rk/adi3www) (ref)
