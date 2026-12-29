@@ -45,8 +45,8 @@ plain html, css and vanilla javascript. no frameworks, no dependencies and no bu
 
 ## development
 
-- `npm test` runs the ip calc unit tests and the site checks (links, metadata, sitemap, journal pages).
-- `npm run journal` rebuilds the journal pages after editing `content/journal/*.md`.
+- `npm test` runs the ip calc unit tests and the site checks (links, metadata, sitemap, journal pages and llms.txt).
+- `npm run journal` rebuilds the journal pages, updates the sitemap and generates [llms.txt](https://adi3www.fun/llms.txt) from the same posts. edit the static links in `llmsTxt()` in `scripts/build-journal.mjs`. commit the generated files with your changes.
 
 ## disclaimer
 

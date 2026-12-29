@@ -219,6 +219,14 @@ t('sitemap and robots.txt match the pages', () => {
   assert.match(read('robots.txt'), /Sitemap: https:\/\/adi3www\.fun\/sitemap\.xml/);
 });
 
+t('llms.txt lists every sitemap page once, including published journal posts', () => {
+  const guide = read('llms.txt');
+  assert.match(guide, /^# adiew — unfiltered mind\n\n> /);
+  const links = [...guide.matchAll(/^- \[.+\]\((https:\/\/[^)]+)\)/gm)].map((m) => m[1]);
+  const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(links.filter((url) => url.startsWith(ORIGIN + '/')).sort(), locs.sort(), 'run npm run journal');
+});
+
 t('journal: generated pages are complete, consistent and in the sitemap', () => {
   const listFile = 'journal/index.html';
   assert.ok(exists(listFile), 'run npm run journal');

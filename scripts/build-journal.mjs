@@ -4,7 +4,7 @@
 //   2. npm run journal
 //   3. commit and push (the generated pages are committed, so the deploy needs no build step)
 //
-// Output: journal/index.html (list), journal/<slug>/index.html (one per post) and the journal entries in sitemap.xml.
+// Output: journal/index.html (list), journal/<slug>/index.html (one per post), sitemap.xml and llms.txt.
 // A post can carry two languages: put "=== en ===" and "=== id ===" lines in the file and write one version under each.
 // The language button then swaps the whole post. A post without those lines is shown as written, in either language.
 // No dependencies. Files starting with "_" are ignored. Anything committed is public, drafts included.
@@ -282,6 +282,43 @@ ${nav}`;
     crumb: `<a href="/">adiew</a> / <a href="/journal/">journal</a> / <span class="crumb-cur"${p.bilingual && p.titleId ? ` data-text-id="${esc(p.titleId)}"` : ''}>${esc(p.title)}</span>`, main });
 }
 
+// ---- llms.txt
+function llmsTxt(posts) {
+  const sections = [`# adiew — unfiltered mind
+
+> Personal site of adiew (@adi3www), an accountant, musician and tinkerer. The site includes free browser-based calculators and a personal journal.
+
+## About
+
+- [Homepage](${ORIGIN}/)
+- [About adiew](${ORIGIN}/about/): Accounting, music, software projects and onchain interests.
+
+## Free tools
+
+- [All tools](${ORIGIN}/tools/): The calculators run in the browser.
+- [DCA calculator](${ORIGIN}/tools/dca/): Estimate the new average entry market cap after buying more of a token.
+- [Break-even calculator](${ORIGIN}/tools/be/): Estimate the gain needed to break even from a loss percentage or market cap.
+- [IP subnet calculator](${ORIGIN}/tools/ip/): Plan IPv4 and IPv6 subnets, merge CIDR blocks and check cloud reserved addresses.`];
+
+  if (posts.length) {
+    const links = posts.map((p) => {
+      const title = p.bilingual && p.titleId ? `${p.title} / ${p.titleId}` : p.title;
+      const label = title.replace(/[\\[\]*_`<>]/g, '\\$&');
+      return `- [${label}](${ORIGIN}/journal/${p.slug}/): ${p.date}`;
+    });
+    sections.push(`## Journal
+
+- [Journal index](${ORIGIN}/journal/): Personal notes, newest first.
+${links.join('\n')}`);
+  }
+
+  sections.push(`## Optional
+
+- [GitHub](https://github.com/adi3www)
+- [X](https://x.com/adi3www)`);
+  return sections.join('\n\n') + '\n';
+}
+
 // ---- write
 const posts = readPosts();
 fs.mkdirSync(OUT, { recursive: true });
@@ -304,6 +341,7 @@ const entry = (loc, date) => `  <url>\n    <loc>${ORIGIN}${loc}</loc>\n    <last
 const add = posts.length ? entry('/journal/', posts[0].date) + posts.map((p) => entry(`/journal/${p.slug}/`, p.date)).join('') : '';
 sm = sm.replace(/\s*<\/urlset>\s*$/, '\n' + add + '</urlset>\n').replace(/\n\n+/g, '\n');
 fs.writeFileSync(smPath, sm);
+fs.writeFileSync(path.join(ROOT, 'llms.txt'), llmsTxt(posts));
 
 console.log(posts.length ? `journal: ${posts.length} post(s) built` : 'journal: no posts yet (the list page is noindex and not in the sitemap)');
 posts.forEach((p) => console.log(`  /journal/${p.slug}/  ${p.date}${p.bilingual ? '  [en + id]' : p.lang ? '  [' + p.lang + ']' : ''}`));

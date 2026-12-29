@@ -1,0 +1,25 @@
+# adiew — unfiltered mind
+
+> Personal site of adiew (@adi3www), an accountant, musician and tinkerer. The site includes free browser-based calculators and a personal journal.
+
+## About
+
+- [Homepage](https://adi3www.fun/)
+- [About adiew](https://adi3www.fun/about/): Accounting, music, software projects and onchain interests.
+
+## Free tools
+
+- [All tools](https://adi3www.fun/tools/): The calculators run in the browser.
+- [DCA calculator](https://adi3www.fun/tools/dca/): Estimate the new average entry market cap after buying more of a token.
+- [Break-even calculator](https://adi3www.fun/tools/be/): Estimate the gain needed to break even from a loss percentage or market cap.
+- [IP subnet calculator](https://adi3www.fun/tools/ip/): Plan IPv4 and IPv6 subnets, merge CIDR blocks and check cloud reserved addresses.
+
+## Journal
+
+- [Journal index](https://adi3www.fun/journal/): Personal notes, newest first.
+- [first post / tulisan pertama](https://adi3www.fun/journal/first-post/): 2026-12-09
+
+## Optional
+
+- [GitHub](https://github.com/adi3www)
+- [X](https://x.com/adi3www)
