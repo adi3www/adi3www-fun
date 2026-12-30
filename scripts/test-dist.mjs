@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 execFileSync(process.execPath, ['scripts/build-dist.mjs'], { cwd: root });
 const files = fs.readdirSync(root + 'dist', { recursive: true });
 for (const name of ['.well-known/security.txt', 'index.html', '404.html', 'privacy/index.html',
-  'id/privacy/index.html', '_headers', '_redirects', '_routes.json', 'tools/examples.js']) {
+  '_headers', '_redirects', '_routes.json', 'tools/examples.js']) {
   assert.ok(files.includes(name), 'missing from build ' + name);
 }
 for (const file of files) {
@@ -20,12 +20,11 @@ const policy = read('.well-known/security.txt');
 assert.match(policy, /^Contact: https:\/\//m);
 assert.match(policy, /^Canonical: https:\/\/adi3www\.fun\/\.well-known\/security\.txt$/m);
 for (const file of files.filter(file => file.endsWith('.html'))) {
-  const prefix = file.startsWith('id/') ? '/id' : '';
   if (file.endsWith('privacy/index.html')) {
     assert.doesNotMatch(read(file), /gtm\.js|gtag-init|cloudflareinsights/);
-  } else {
-    assert.ok(read(file).includes('href="' + prefix + '/privacy/"'), file);
   }
+  assert.match(read(file), /<html lang="en">/, file);
+  assert.match(read(file), /<\/details>\s*<a href="\/privacy\/"/, file);
 }
 execFileSync(process.execPath, ['scripts/check-links.mjs'], { cwd: root });
 // Mutate a temporary copy so a failed test can never contaminate the release.

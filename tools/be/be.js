@@ -2,7 +2,6 @@
   var $ = function (id) {
     return document.getElementById(id);
   };
-  var tr = window.I18N.t;
   var mode = 'mc';
 
   // Parse market cap input with optional k, m, or b suffix
@@ -50,46 +49,46 @@
 
     if (mode === 'mc') {
       if (!$('avg').value.trim() || !$('now').value.trim()) {
-        out.innerHTML = '<p class="hint">' + tr('fill in both fields to see what you need.') + '</p>';
+        out.innerHTML = '<p class="hint">' + 'fill in both fields to see what you need.' + '</p>';
         return;
       }
       avg = num('avg');
       now = num('now');
       if (!(avg > 0 && now > 0)) {
-        out.innerHTML = '<p class="err">' + tr('both fields need numbers above 0.') + '</p>';
+        out.innerHTML = '<p class="err">' + 'both fields need numbers above 0.' + '</p>';
         return;
       }
       if (now >= avg) {
         out.innerHTML =
-          '<p class="big big-lg"><small>' + tr('you are not down') + '</small><strong class="good">+' +
+          '<p class="big big-lg"><small>' + 'you are not down' + '</small><strong class="good">+' +
           pct((now / avg - 1) * 100) +
           '</strong></p>' +
-          row(tr('avg buy'), fp(avg) + ' mc') +
-          row(tr('current mc'), fp(now) + ' mc');
+          row('avg buy', fp(avg) + ' mc') +
+          row('current mc', fp(now) + ' mc');
         return;
       }
       loss = (1 - now / avg) * 100;
     } else {
       if (!$('loss').value.trim()) {
-        out.innerHTML = '<p class="hint">' + tr('type your loss to see what you need.') + '</p>';
+        out.innerHTML = '<p class="hint">' + 'type your loss to see what you need.' + '</p>';
         return;
       }
       loss = Math.abs(numPct('loss'));
       if (!(loss > 0 && loss < 100)) {
-        out.innerHTML = '<p class="err">' + tr('loss must be above 0% and below 100%.') + '</p>';
+        out.innerHTML = '<p class="err">' + 'loss must be above 0% and below 100%.' + '</p>';
         return;
       }
     }
 
     var need = (loss / (100 - loss)) * 100;
     var html =
-      '<p class="big big-lg"><small>' + tr('to get back to break even it needs') + '</small><strong class="good">+' +
+      '<p class="big big-lg"><small>' + 'to get back to break even it needs' + '</small><strong class="good">+' +
       pct(need) +
       '</strong></p>';
-    html += row(tr('your loss'), '-' + pct(loss), 'bad');
-    html += row(tr('multiple needed'), (100 / (100 - loss)).toLocaleString('en-US', { maximumFractionDigits: 2 }) + 'x');
+    html += row('your loss', '-' + pct(loss), 'bad');
+    html += row('multiple needed', (100 / (100 - loss)).toLocaleString('en-US', { maximumFractionDigits: 2 }) + 'x');
     if (avg) {
-      html += row(tr('break-even mc'), fp(avg) + ' mc');
+      html += row('break-even mc', fp(avg) + ' mc');
     }
     out.innerHTML = html;
   }
@@ -112,8 +111,6 @@
       calc();
     });
   });
-
-  document.addEventListener('langchange', calc);
 
   // Include hidden inputs and clear rendered results before history snapshots.
   function clearAll() {

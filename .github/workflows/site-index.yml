@@ -66,16 +66,14 @@ jobs:
       - name: Commit only generated output
         id: commit
         run: |
-          git add -A -- sitemap.xml llms.txt _routes.json \
-            ':(glob)journal/**/index.html' ':(glob)id/**/index.html' \
-            about/index.html privacy/index.html tools/index.html tools/*/index.html
+          git add -- sitemap.xml llms.txt _routes.json
           if git diff --cached --quiet; then
             echo "No generated files to sync."
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh journal pages, sitemap, guide and routes'
+          git commit -m 'refresh sitemap, guide and routes'
           echo "committed=true" >> "$GITHUB_OUTPUT"
       - name: Push without overwriting newer commits
         if: steps.commit.outputs.committed == 'true'

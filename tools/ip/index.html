@@ -9,9 +9,6 @@
   <meta name="author" content="adiew">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://adi3www.fun/tools/ip/">
-  <link rel="alternate" hreflang="en" href="https://adi3www.fun/tools/ip/">
-  <link rel="alternate" hreflang="id" href="https://adi3www.fun/id/tools/ip/">
-  <link rel="alternate" hreflang="x-default" href="https://adi3www.fun/tools/ip/">
 
   <!-- open graph -->
   <meta property="og:type" content="website">
@@ -39,9 +36,8 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=183840001d">
-  <link rel="stylesheet" href="/tools/ip/ip.css?v=f327de9402">
-  <script src="/i18n.js?v=ddaed570dc"></script>
+  <link rel="stylesheet" href="/style.css?v=25ac4c6c01">
+  <link rel="stylesheet" href="/tools/ip/ip.css?v=57afa2c2bf">
 
   <!-- structured data (seo) -->
   <script type="application/ld+json">
@@ -103,14 +99,11 @@
 </head>
 <body class="page-sub page-wide">
   <main>
-    <div class="topbar">
-      <nav class="crumb" aria-label="breadcrumb" data-i-aria-label="nav.crumb"><a href="/">adiew</a> / <a href="/tools/">tools</a> / ip calc</nav>
-      <a class="lang-btn" data-lang-toggle href="/id/tools/ip/" hreflang="id" aria-label="ganti ke bahasa indonesia"><span class="lang-label" lang="id">bahasa</span></a>
-    </div>
+    <nav class="crumb" aria-label="breadcrumb"><a href="/">adiew</a> / <a href="/tools/">tools</a> / ip calc</nav>
 
     <div class="head">
       <h1>ip calc</h1>
-      <p class="bio"><span class="t t-ip"><span class="t-text" data-i="ip.bio">ipv4 &amp; ipv6 subnet calculator</span><span class="cursor" aria-hidden="true"></span></span></p>
+      <p class="bio"><span class="t t-ip"><span class="t-text">ipv4 &amp; ipv6 subnet calculator</span><span class="cursor" aria-hidden="true"></span></span></p>
     </div>
 
     <hr>
@@ -118,62 +111,62 @@
     <noscript><p class="err">this calculator needs javascript.</p></noscript>
 
     <div class="tabs" id="tabs">
-      <button type="button" class="tab on" data-tab="calc" aria-pressed="true" data-i="ip.tab.calc">[ calc ]</button>
+      <button type="button" class="tab on" data-tab="calc" aria-pressed="true">[ calc ]</button>
       <button type="button" class="tab" data-tab="subnet" aria-pressed="false">[ subnet ]</button>
       <button type="button" class="tab" data-tab="vlsm" aria-pressed="false">[ vlsm ]</button>
-      <button type="button" class="tab" data-tab="range" aria-pressed="false" data-i="ip.tab.range">[ range ]</button>
-      <button type="button" class="tab" data-tab="check" aria-pressed="false" data-i="ip.tab.check">[ check ]</button>
+      <button type="button" class="tab" data-tab="range" aria-pressed="false">[ range ]</button>
+      <button type="button" class="tab" data-tab="check" aria-pressed="false">[ check ]</button>
     </div>
 
     <section class="pane" id="pane-calc">
-      <label><span data-i="ip.calc.label">address or network</span><input id="calc-in" placeholder="192.168.0.1/24 or 2001:db8::/32" data-i-placeholder="ip.calc.ph" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-      <p class="hint" data-i="ip.calc.hint">cidr (/24), netmask (255.255.255.0) or wildcard (0.0.0.255). ipv6 works too. no mask means a single host.</p>
+      <label><span>address or network</span><input id="calc-in" placeholder="192.168.0.1/24 or 2001:db8::/32" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <p class="hint">cidr (/24), netmask (255.255.255.0) or wildcard (0.0.0.255). ipv6 works too. no mask means a single host.</p>
       <div class="chips" data-chips="calc"></div>
     </section>
 
     <section class="pane" id="pane-subnet" hidden>
       <label>network<input id="sub-net" placeholder="10.0.0.0/16" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <div class="grid">
-        <label><span data-i="ip.sub.prefix">new prefix or netmask</span><input id="sub-prefix" placeholder="/20" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-        <label><span data-i="ip.sub.count">or number of subnets</span><input id="sub-count" placeholder="8" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label><span>new prefix or netmask</span><input id="sub-prefix" placeholder="/20" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label><span>or number of subnets</span><input id="sub-count" placeholder="8" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       </div>
-      <p class="hint" data-i="ip.sub.hint">a longer prefix splits the network into subnets. a shorter prefix finds the supernet that contains it.</p>
+      <p class="hint">a longer prefix splits the network into subnets. a shorter prefix finds the supernet that contains it.</p>
       <div class="chips" data-chips="subnet"></div>
     </section>
 
     <section class="pane" id="pane-vlsm" hidden>
-      <label><span data-i="ip.vlsm.net">parent network (ipv4)</span><input id="vlsm-net" placeholder="10.0.0.0/16" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-      <label><span data-i="ip.vlsm.req">subnets needed, one per line (name and hosts)</span><textarea id="vlsm-req" rows="6" placeholder="lan 500&#10;servers 120&#10;dmz 30&#10;wan 2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
-      <label><span data-i="ip.vlsm.model">reserved addresses per subnet</span>
+      <label><span>parent network (ipv4)</span><input id="vlsm-net" placeholder="10.0.0.0/16" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label><span>subnets needed, one per line (name and hosts)</span><textarea id="vlsm-req" rows="6" placeholder="lan 500&#10;servers 120&#10;dmz 30&#10;wan 2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+      <label><span>reserved addresses per subnet</span>
         <select id="vlsm-model">
-          <option value="std" data-i="ip.vlsm.std">standard (network + broadcast)</option>
-          <option value="aws" data-i="ip.vlsm.aws">aws vpc (5 reserved)</option>
-          <option value="azure" data-i="ip.vlsm.azure">azure vnet (5 reserved)</option>
-          <option value="gcp" data-i="ip.vlsm.gcp">google cloud (4 reserved)</option>
+          <option value="std">standard (network + broadcast)</option>
+          <option value="aws">aws vpc (5 reserved)</option>
+          <option value="azure">azure vnet (5 reserved)</option>
+          <option value="gcp">google cloud (4 reserved)</option>
         </select>
       </label>
-      <p class="hint" data-i="ip.vlsm.hint">the planner places the biggest subnets first so nothing fragments, and shows what is left.</p>
+      <p class="hint">the planner places the biggest subnets first so nothing fragments, and shows what is left.</p>
       <div class="chips" data-chips="vlsm"></div>
     </section>
 
     <section class="pane" id="pane-range" hidden>
-      <label><span data-i="ip.range.label">ranges, cidrs or addresses, one per line</span><textarea id="range-in" rows="6" placeholder="10.0.0.1 - 10.0.0.6&#10;192.168.0.0/24&#10;192.168.1.0/24" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
-      <p class="hint" data-i="ip.range.hint">turns ranges into the smallest list of cidr blocks and merges overlapping or neighbouring blocks. ipv4 and ipv6 can be mixed.</p>
+      <label><span>ranges, cidrs or addresses, one per line</span><textarea id="range-in" rows="6" placeholder="10.0.0.1 - 10.0.0.6&#10;192.168.0.0/24&#10;192.168.1.0/24" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+      <p class="hint">turns ranges into the smallest list of cidr blocks and merges overlapping or neighbouring blocks. ipv4 and ipv6 can be mixed.</p>
       <div class="chips" data-chips="range"></div>
     </section>
 
     <section class="pane" id="pane-check" hidden>
       <div class="grid">
-        <label><span data-i="ip.chk.a">first</span><input id="chk-a" placeholder="10.0.0.0/8" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-        <label><span data-i="ip.chk.b">second</span><input id="chk-b" placeholder="10.1.2.0/24" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label><span>first</span><input id="chk-a" placeholder="10.0.0.0/8" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label><span>second</span><input id="chk-b" placeholder="10.1.2.0/24" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       </div>
-      <p class="hint" data-i="ip.chk.hint">does one block contain the other, or do they overlap? a single address works as well, so you can test if an ip is inside a network.</p>
+      <p class="hint">does one block contain the other, or do they overlap? a single address works as well, so you can test if an ip is inside a network.</p>
       <div class="chips" data-chips="check"></div>
     </section>
 
     <div class="privacy">
-      <p class="hint" data-i="ip.privacy">calculations run in your browser. [ copy link ] shares the inputs from this tab with anyone who gets the link.</p>
-      <button type="button" class="tab" id="clear-all" data-i="ip.clear">[ clear all ]</button>
+      <p class="hint">calculations run in your browser. [ copy link ] shares the inputs from this tab with anyone who gets the link.</p>
+      <button type="button" class="tab" id="clear-all">[ clear all ]</button>
     </div>
 
     <hr>
@@ -183,36 +176,35 @@
     <hr>
 
     <section class="about worked">
-      <h2 data-i="example.subnet.h">is .63 a usable host?</h2>
-      <p data-i="example.subnet.1">try <strong>192.0.2.21/26</strong>. six host bits give 64 addresses. the network starts at .0 and broadcast is .63, leaving .1 through .62 for hosts. change the prefix to /25 and .63 becomes usable because broadcast moves to .127.</p>
-      <button type="button" class="tab" data-example="subnet" hidden data-i="example.subnet.button">[ try /26 ]</button>
-      <p role="status" class="note" hidden data-i="example.busy">your entries are untouched. empty these fields first or use “clear all” to reset every tab.</p>
+      <h2>is .63 a usable host?</h2>
+      <p>try <strong>192.0.2.21/26</strong>. six host bits give 64 addresses. the network starts at .0 and broadcast is .63, leaving .1 through .62 for hosts. change the prefix to /25 and .63 becomes usable because broadcast moves to .127.</p>
+      <button type="button" class="tab" data-example="subnet" hidden>[ try /26 ]</button>
+      <p role="status" class="note" hidden>your entries are untouched. empty these fields first or use “clear all” to reset every tab.</p>
     </section>
     <section class="about worked">
-      <h2 data-i="example.plan.h">one /24, three networks</h2>
-      <p data-i="example.plan.1">a lab needs 60 hosts, wi-fi needs 30 and cameras need 12. with standard ipv4 reservations, allocate the biggest block first. from 192.0.2.0/24 you get <strong>.0/26, .64/27 and .96/28</strong>. the first free address is .112.</p>
-      <p data-i="example.plan.2">change wi-fi to 31 hosts. a /27 has only 30 usable addresses, so wi-fi now takes a /26 and the camera block shifts to .128/28. include a gateway in the count if it needs its own address.</p>
-      <button type="button" class="tab" data-example="plan" hidden data-i="example.plan.button">[ try this vlsm plan ]</button>
-      <p role="status" class="note" hidden data-i="example.busy">your entries are untouched. empty these fields first or use “clear all” to reset every tab.</p>
+      <h2>one /24, three networks</h2>
+      <p>a lab needs 60 hosts, wi-fi needs 30 and cameras need 12. with standard ipv4 reservations, allocate the biggest block first. from 192.0.2.0/24 you get <strong>.0/26, .64/27 and .96/28</strong>. the first free address is .112.</p>
+      <p>change wi-fi to 31 hosts. a /27 has only 30 usable addresses, so wi-fi now takes a /26 and the camera block shifts to .128/28. include a gateway in the count if it needs its own address.</p>
+      <button type="button" class="tab" data-example="plan" hidden>[ try this vlsm plan ]</button>
+      <p role="status" class="note" hidden>your entries are untouched. empty these fields first or use “clear all” to reset every tab.</p>
     </section>
 
     <hr>
 
     <section class="about">
-      <h2 data-i="how">how it works</h2>
-      <p data-i="ip.p1">an address and a netmask are just numbers. the network address is the address with all host bits set to zero (address and netmask). the last address is the address with all host bits set to one. in the binary rows, bright bits belong to the network, dim bits to the host, and highlighted bits are the ones a split borrows.</p>
-      <p data-i="ip.p2">classful networks (class a, b, c) were retired by cidr in 1993, so there is no default mask here. no mask simply means a single host. a /31 is a valid two-host link (RFC 3021) and a /32 is one host. in ipv6 there is no broadcast, every address in the block is usable, and a /64 is the normal size for a lan.</p>
-      <p data-i="ip.p3">cloud providers hold back addresses in every subnet: aws and azure reserve 5, google cloud reserves 4. the smallest subnet is /28 on aws and /29 on azure and google cloud. the vlsm planner and the calc tab use these numbers.</p>
-      <p data-i="ip.p4">your network. your business. this page uses no google analytics. typing leaves the address bar unchanged. copy link creates a link with your inputs, including subnet names. clear all resets every calculator tab. links already shared and clipboard contents stay intact.</p>
-      <p data-i="ip.p5">inspired by the classic ipcalc by krischan jodies (jodies.de/ipcalc), rebuilt from the public rfcs with ipv6, vlsm and cloud rules added. results are for planning, double check before you change a production network. see also: <a href="/tools/dca/">dca calc</a>, <a href="/tools/be/">break even calc</a>.</p>
+      <h2>how it works</h2>
+      <p>an address and a netmask are just numbers. the network address is the address with all host bits set to zero (address and netmask). the last address is the address with all host bits set to one. in the binary rows, bright bits belong to the network, dim bits to the host, and highlighted bits are the ones a split borrows.</p>
+      <p>classful networks (class a, b, c) were retired by cidr in 1993, so there is no default mask here. no mask simply means a single host. a /31 is a valid two-host link (RFC 3021) and a /32 is one host. in ipv6 there is no broadcast, every address in the block is usable, and a /64 is the normal size for a lan.</p>
+      <p>cloud providers hold back addresses in every subnet: aws and azure reserve 5, google cloud reserves 4. the smallest subnet is /28 on aws and /29 on azure and google cloud. the vlsm planner and the calc tab use these numbers.</p>
+      <p>your network. your business. this page uses no google analytics. typing leaves the address bar unchanged. copy link creates a link with your inputs, including subnet names. clear all resets every calculator tab. links already shared and clipboard contents stay intact.</p>
+      <p>inspired by the classic ipcalc by krischan jodies (jodies.de/ipcalc), rebuilt from the public rfcs with ipv6, vlsm and cloud rules added. results are for planning, double check before you change a production network. see also: <a href="/tools/dca/">dca calc</a>, <a href="/tools/be/">break even calc</a>.</p>
     </section>
   </main>
 
   <footer>
-    <nav class="footer-nav" aria-label="site navigation" data-i-aria-label="nav.site">
-      <a href="/"><span class="b" aria-hidden="true">[ </span><span data-i="nav.home">home</span><span class="b" aria-hidden="true"> ]</span></a>
-      <a href="/about/"><span class="b" aria-hidden="true">[ </span><span data-i="nav.about">about</span><span class="b" aria-hidden="true"> ]</span></a>
-      <a href="/journal/"><span class="b" aria-hidden="true">[ </span>journal<span class="b" aria-hidden="true"> ]</span></a>
+    <nav class="footer-nav" aria-label="site navigation">
+      <a href="/"><span class="b" aria-hidden="true">[ </span><span>home</span><span class="b" aria-hidden="true"> ]</span></a>
+      <a href="/about/"><span class="b" aria-hidden="true">[ </span><span>about</span><span class="b" aria-hidden="true"> ]</span></a>
       <a href="/tools/"><span class="b" aria-hidden="true">[ </span>tools<span class="b" aria-hidden="true"> ]</span></a>
       <details class="fm">
         <summary><span class="b" aria-hidden="true">[ </span>links <span class="pm" aria-hidden="true"></span><span class="b" aria-hidden="true"> ]</span></summary>
@@ -225,11 +217,12 @@
           <a href="https://open.spotify.com/user/31kq6tck5pgbsc7tm3xl42gslgkq" target="_blank" rel="noopener noreferrer">spotify</a>
         </div>
       </details>
+      <a href="/privacy/"><span class="b" aria-hidden="true">[ </span>privacy<span class="b" aria-hidden="true"> ]</span></a>
     </nav>
-    <p>© 2026 <a href="/">adiew</a> · <a href="/privacy/" data-i="nav.privacy">privacy</a></p>
+    <p>© 2026 <a href="/">adiew</a></p>
   </footer>
 
-  <script type="module" src="/tools/ip/ui.js?v=fd44b1d6ec"></script>
+  <script type="module" src="/tools/ip/ui.js?v=9e266a5924"></script>
   <script type="module" src="/tools/examples.js?v=db01890130"></script>
 </body>
 </html>

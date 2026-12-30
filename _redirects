@@ -1,1 +1,13 @@
 /security.txt /.well-known/security.txt 301
+/id/about/ /about/ 301
+/id/about /about/ 301
+/id/tools/ /tools/ 301
+/id/tools /tools/ 301
+/id/tools/dca/ /tools/dca/ 301
+/id/tools/dca /tools/dca/ 301
+/id/tools/be/ /tools/be/ 301
+/id/tools/be /tools/be/ 301
+/id/tools/ip/ /tools/ip/ 301
+/id/tools/ip /tools/ip/ 301
+/id/privacy/ /privacy/ 301
+/id/privacy /privacy/ 301

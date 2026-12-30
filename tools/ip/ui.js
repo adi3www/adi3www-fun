@@ -1,7 +1,6 @@
 import * as ip from './core.js';
 
 const $ = (id) => document.getElementById(id);
-const tr = (s, v) => window.I18N.t(s, v);
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -54,44 +53,44 @@ function bitsHtml(family, value, prefix, newPrefix) {
 
 function kv(label, valueHtml, binHtml) {
   return (
-    '<div class="kv"><div class="k">' + esc(tr(label)) + '</div><div class="v">' + valueHtml + '</div>' +
+    '<div class="kv"><div class="k">' + esc(label) + '</div><div class="v">' + valueHtml + '</div>' +
     (binHtml ? '<div class="bin">' + binHtml + '</div>' : '') +
     '</div>'
   );
 }
 
-const th = (label, cls) => '<th' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(tr(label)) + '</th>';
+const th = (label, cls) => '<th' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(label) + '</th>';
 const note = (s) => ' <span class="note">' + esc(s) + '</span>';
-const warnings = (list) => list.map((w) => '<p class="warn">' + esc(tr(w)) + '</p>').join('');
-const actions = () => '<p class="actions"><button type="button" class="tab" data-copylink>' + esc(tr('[ copy link ]')) + '</button></p>';
+const warnings = (list) => list.map((w) => '<p class="warn">' + esc(w) + '</p>').join('');
+const actions = () => '<p class="actions"><button type="button" class="tab" data-copylink>' + esc('[ copy link ]') + '</button></p>';
 
 function copyButton(targetId) {
-  return '<button type="button" class="tab" data-copy="' + targetId + '">' + esc(tr('[ copy ]')) + '</button>';
+  return '<button type="button" class="tab" data-copy="' + targetId + '">' + esc('[ copy ]') + '</button>';
 }
 
 // ------------------------------------------------------------------ calc tab
 
 function typeValue(c) {
-  return esc(tr(c.name)) + (c.rfc ? note(c.rfc) : '');
+  return esc(c.name) + (c.rfc ? note(c.rfc) : '');
 }
 
 function cloudRows(prefix) {
   const rows = ip.cloudInfo(prefix).map((c) => {
     if (c.id === 'std') {
-      return '<div class="row"><span>' + esc(tr(c.label)) + '</span><span>' + ip.fmtCount(c.usable) + ' ' + esc(tr('usable')) + '</span></div>';
+      return '<div class="row"><span>' + esc(c.label) + '</span><span>' + ip.fmtCount(c.usable) + ' ' + esc('usable') + '</span></div>';
     }
-    const right = c.ok ? ip.fmtCount(c.usable) + ' ' + esc(tr('usable')) + note(tr('{n} reserved', { n: c.reserved })) : '<span class="note">' + esc(tr(c.why)) + '</span>';
-    return '<div class="row"><span>' + esc(tr(c.label)) + '</span><span>' + right + '</span></div>';
+    const right = c.ok ? ip.fmtCount(c.usable) + ' ' + esc('usable') + note(`${c.reserved} reserved`) : '<span class="note">' + esc(c.why) + '</span>';
+    return '<div class="row"><span>' + esc(c.label) + '</span><span>' + right + '</span></div>';
   });
-  return '<h2 class="sub">' + esc(tr('cloud subnets of this size')) + '</h2>' + rows.join('');
+  return '<h2 class="sub">' + esc('cloud subnets of this size') + '</h2>' + rows.join('');
 }
 
 function reverseHtml(net) {
   const rz = ip.reverseZones(net);
-  const more = rz.total > rz.zones.length ? '<br><span class="note">' + esc(tr('... and {n} more', { n: ip.fmtCount(BigInt(rz.total) - BigInt(rz.zones.length)) })) + '</span>' : '';
-  const ptr = esc(ip.reverseName(net.family, net.addr)) + note(tr('ptr for this address'));
+  const more = rz.total > rz.zones.length ? '<br><span class="note">' + esc(`... and ${ip.fmtCount(BigInt(rz.total) - BigInt(rz.zones.length))} more`) + '</span>' : '';
+  const ptr = esc(ip.reverseName(net.family, net.addr)) + note('ptr for this address');
   if (net.prefix === net.bits) return ptr;
-  const zones = rz.zones.map(esc).join('<br>') + more + (rz.note ? '<br><span class="note">' + esc(tr(rz.note)) + '</span>' : '');
+  const zones = rz.zones.map(esc).join('<br>') + more + (rz.note ? '<br><span class="note">' + esc(rz.note) + '</span>' : '');
   return ptr + '<br>' + zones;
 }
 
@@ -105,7 +104,7 @@ function runCalc([text]) {
 
   let html = warnings(parsed.warnings);
   if (!hasMask) {
-    html += '<p class="warn">' + esc(tr('no netmask given, showing a single host (/{p}). add /24 or a netmask to see a network. classful default masks are obsolete since cidr.', { p: prefix })) + '</p>';
+    html += '<p class="warn">' + esc(`no netmask given, showing a single host (/${prefix}). add /24 or a netmask to see a network. classful default masks are obsolete since cidr.`) + '</p>';
   }
 
   const cls = ip.classifyBlock(net);
@@ -125,13 +124,13 @@ function runCalc([text]) {
     } else if (prefix === 31) {
       rows.push(kv('first', esc(f(net.hostMin)), b(net.hostMin)));
       rows.push(kv('last', esc(f(net.hostMax)), b(net.hostMax)));
-      rows.push(kv('hosts/net', '2' + note(tr('point-to-point link, no broadcast (RFC 3021)'))));
+      rows.push(kv('hosts/net', '2' + note('point-to-point link, no broadcast (RFC 3021)')));
     } else {
-      rows.push(kv('hosts/net', '1' + note(tr('single host'))));
+      rows.push(kv('hosts/net', '1' + note('single host')));
     }
     rows.push('<div class="sep"></div>');
     rows.push(kv('type', typeValue(cls)));
-    rows.push(kv('legacy class', esc(tr('class')) + ' ' + esc(ip.legacyClass(net.network)) + note(tr('obsolete since cidr, shown for reference'))));
+    rows.push(kv('legacy class', esc('class') + ' ' + esc(ip.legacyClass(net.network)) + note('obsolete since cidr, shown for reference')));
     rows.push(kv('reverse dns', reverseHtml(net)));
     html += rows.join('');
     if (hasMask) html += cloudRows(prefix);
@@ -146,14 +145,14 @@ function runCalc([text]) {
     rows.push(kv('last', esc(f(net.hostMax)), b(net.hostMax)));
     rows.push(kv('addresses', esc(sizeText(net.size))));
     if (prefix <= 64) {
-      rows.push(kv('/64 subnets', esc(sizeText(1n << BigInt(64 - prefix))) + note(tr('a /64 is the standard size for one lan'))));
+      rows.push(kv('/64 subnets', esc(sizeText(1n << BigInt(64 - prefix))) + note('a /64 is the standard size for one lan')));
     }
     rows.push('<div class="sep"></div>');
     rows.push(kv('type', typeValue(cls)));
     if (mapped) rows.push(mapped);
     rows.push(kv('reverse dns', reverseHtml(net)));
     html += rows.join('');
-    html += '<p class="hint">' + esc(tr('ipv6 has no broadcast address and every address in the block is usable. aws reserves the first four and the last address of an ipv6 subnet, and azure ipv6 subnets must be exactly /64.')) + '</p>';
+    html += '<p class="hint">' + esc('ipv6 has no broadcast address and every address in the block is usable. aws reserves the first four and the last address of an ipv6 subnet, and azure ipv6 subnets must be exactly /64.') + '</p>';
   }
   return html + actions();
 }
@@ -174,7 +173,7 @@ function runSubnet([netText, prefixText, countText]) {
     const n = Number(countText.trim());
     newPrefix = ip.prefixForCount(net, n);
     const actual = 2 ** (newPrefix - net.prefix);
-    if (actual !== n) rounded = tr('rounded up to {n} subnets, because subnets come in powers of two', { n: actual });
+    if (actual !== n) rounded = `rounded up to ${actual} subnets, because subnets come in powers of two`;
   } else {
     throw new ip.ParseError('give a new prefix or a number of subnets');
   }
@@ -185,7 +184,7 @@ function runSubnet([netText, prefixText, countText]) {
   if (newPrefix < net.prefix) {
     const sup = ip.supernetOf(net, newPrefix);
     const f = (v) => fmt(family, v);
-    html += '<p class="summary"><strong>' + esc(f(sup.network) + '/' + newPrefix) + '</strong><span>' + esc(tr('smallest block that contains {a} at /{p}', { a: f(net.network) + '/' + net.prefix, p: newPrefix })) + '</span></p>';
+    html += '<p class="summary"><strong>' + esc(f(sup.network) + '/' + newPrefix) + '</strong><span>' + esc(`smallest block that contains ${f(net.network) + '/' + net.prefix} at /${newPrefix}`) + '</span></p>';
     html += kv('original', esc(f(net.network) + '/' + net.prefix), bitsHtml(family, net.network, net.prefix, null));
     html += kv('supernet', esc(f(sup.network) + '/' + newPrefix), bitsHtml(family, sup.network, newPrefix, null));
     html += kv('range', esc(f(sup.network) + ' - ' + f(sup.last)));
@@ -198,8 +197,8 @@ function runSubnet([netText, prefixText, countText]) {
   const first = res.subnets[0];
   const f = (v) => fmt(family, v);
 
-  html += '<p class="summary"><strong>' + esc(tr('{n} subnets of /{p}', { n: ip.fmtCount(res.count), p: newPrefix })) + '</strong><span>' +
-    esc(family === 4 ? tr('each has {n} usable addresses', { n: ip.fmtCount(first.usable) }) : tr('each has {n} addresses', { n: sizeText(first.size) })) + '</span></p>';
+  html += '<p class="summary"><strong>' + esc(`${ip.fmtCount(res.count)} subnets of /${newPrefix}`) + '</strong><span>' +
+    esc(family === 4 ? `each has ${ip.fmtCount(first.usable)} usable addresses` : `each has ${sizeText(first.size)} addresses`) + '</span></p>';
   html += kv('network bits', esc(f(net.network) + '/' + net.prefix), bitsHtml(family, net.network, net.prefix, newPrefix));
   html += kv('new netmask', family === 4 ? esc(f(first.mask) + ' = ' + newPrefix) : '/' + newPrefix, family === 4 ? bitsHtml(4, first.mask, net.prefix, newPrefix) : '');
 
@@ -216,7 +215,7 @@ function runSubnet([netText, prefixText, countText]) {
   });
   html += '<div class="scroll"><table class="tbl"><thead>' + head + '</thead><tbody>' + body.join('') + '</tbody></table></div>';
   if (res.truncated) {
-    html += '<p class="hint">' + esc(tr('showing the first 256 of {n} subnets.', { n: ip.fmtCount(res.count) })) + '</p>';
+    html += '<p class="hint">' + esc(`showing the first 256 of ${ip.fmtCount(res.count)} subnets.`) + '</p>';
   }
   return html + actions();
 }
@@ -252,11 +251,11 @@ function runVlsm([netText, reqText, model]) {
 
   const plan = ip.vlsmPlan(net, reqs, model);
   let html = warnings(parsed.warnings.concat(errors));
-  if (plan.error) html += '<p class="err">' + esc(tr(plan.error)) + '</p>';
+  if (plan.error) html += '<p class="err">' + esc(plan.error) + '</p>';
 
   const pct = Number((plan.used * 1000n) / plan.total) / 10;
-  html += '<p class="summary"><strong>' + esc(tr('{pct}% of {net} used', { pct: pct.toFixed(1), net: ip.formatIPv4(net.network) + '/' + net.prefix })) + '</strong><span>' +
-    esc(tr('{used} of {total} addresses, {n} reserved per subnet', { used: ip.fmtCount(plan.used), total: ip.fmtCount(plan.total), n: plan.reserve })) + '</span></p>';
+  html += '<p class="summary"><strong>' + esc(`${pct.toFixed(1)}% of ${ip.formatIPv4(net.network) + '/' + net.prefix} used`) + '</strong><span>' +
+    esc(`${ip.fmtCount(plan.used)} of ${ip.fmtCount(plan.total)} addresses, ${plan.reserve} reserved per subnet`) + '</span></p>';
 
   const body = plan.allocations.map((a) => {
     const s = a.net;
@@ -269,9 +268,9 @@ function runVlsm([netText, reqText, model]) {
 
   if (plan.free.length) {
     const lines = plan.free.map((c) => ip.formatIPv4(c.addr) + '/' + c.prefix).join('\n');
-    html += '<h2 class="sub">' + esc(tr('still free')) + '</h2><pre class="list" id="vlsm-free">' + esc(lines) + '</pre>';
+    html += '<h2 class="sub">' + esc('still free') + '</h2><pre class="list" id="vlsm-free">' + esc(lines) + '</pre>';
   } else if (!plan.error) {
-    html += '<p class="hint">' + esc(tr('the parent network is completely used.')) + '</p>';
+    html += '<p class="hint">' + esc('the parent network is completely used.') + '</p>';
   }
   // Don't copy unparsed lines into a link for a partially valid plan.
   return errors.length ? html : html + actions();
@@ -296,12 +295,12 @@ function runRange([text]) {
     else total6 += size;
   }
   const totals = [];
-  if (total4) totals.push(tr('{n} ipv4 addresses', { n: ip.fmtCount(total4) }));
-  if (total6) totals.push(tr('{n} ipv6 addresses', { n: sizeText(total6) }));
+  if (total4) totals.push(`${ip.fmtCount(total4)} ipv4 addresses`);
+  if (total6) totals.push(`${sizeText(total6)} ipv6 addresses`);
 
-  html += '<p class="summary"><strong>' + esc(tr(result.length === 1 ? '{n} entries become {m} cidr block' : '{n} entries become {m} cidr blocks', { n: items.length, m: result.length })) + '</strong><span>' + esc(totals.join(', ')) + '</span></p>';
+  html += '<p class="summary"><strong>' + esc(`${items.length} entries become ${result.length} cidr block${result.length === 1 ? '' : 's'}`) + '</strong><span>' + esc(totals.join(', ')) + '</span></p>';
   html += '<pre class="list" id="range-out">' + esc(lines) + '</pre>';
-  const share = errors.length ? '' : ' <button type="button" class="tab" data-copylink>' + esc(tr('[ copy link ]')) + '</button>';
+  const share = errors.length ? '' : ' <button type="button" class="tab" data-copylink>' + esc('[ copy link ]') + '</button>';
   html += '<p class="actions">' + copyButton('range-out') + share + '</p>';
   return html;
 }
@@ -313,8 +312,8 @@ function runCheck([aText, bText]) {
   const a = ip.parseRangeToken(aText);
   const b = ip.parseRangeToken(bText);
   const rel = ip.relation(a, b);
-  const line = (label, x) => kv(label, esc(fmt(x.family, x.start) + ' - ' + fmt(x.family, x.end)) + note(tr('{n} addresses', { n: sizeText(x.end - x.start + 1n) })));
-  let html = '<p class="summary"><strong>' + esc(tr(rel.text)) + '</strong></p>';
+  const line = (label, x) => kv(label, esc(fmt(x.family, x.start) + ' - ' + fmt(x.family, x.end)) + note(`${sizeText(x.end - x.start + 1n)} addresses`));
+  let html = '<p class="summary"><strong>' + esc(rel.text) + '</strong></p>';
   html += line('first', a) + line('second', b);
   return html + actions();
 }
@@ -386,14 +385,14 @@ function render() {
   const out = $('out');
   const filled = vals.some((v, i) => String(v).trim() && !(current === 'vlsm' && i === 2));
   if (!filled) {
-    out.innerHTML = '<p class="hint">' + esc(tr(tab.empty)) + '</p>';
+    out.innerHTML = '<p class="hint">' + esc(tab.empty) + '</p>';
     return;
   }
   try {
     out.innerHTML = tab.run(vals);
   } catch (e) {
     if (!(e instanceof ip.ParseError)) throw e;
-    out.innerHTML = '<p class="err">' + esc(tr(e.message)) + '</p>';
+    out.innerHTML = '<p class="err">' + esc(e.message) + '</p>';
   }
 }
 
@@ -449,7 +448,7 @@ function buildChips() {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'chip';
-      b.textContent = tr(ex.label);
+      b.textContent = ex.label;
       b.addEventListener('click', () => {
         setValues(tab, ex.v);
         render();
@@ -470,9 +469,9 @@ function flash(btn, text) {
 async function copyText(text, btn) {
   try {
     await navigator.clipboard.writeText(text);
-    flash(btn, tr('[ copied ]'));
+    flash(btn, '[ copied ]');
   } catch (e) {
-    flash(btn, tr('[ copy failed ]'));
+    flash(btn, '[ copy failed ]');
   }
 }
 
@@ -517,11 +516,6 @@ window.addEventListener('pageshow', (event) => {
 
 window.addEventListener('hashchange', () => {
   if (!loadHash()) showTab('calc');
-});
-
-document.addEventListener('langchange', () => {
-  buildChips();
-  render();
 });
 
 buildChips();

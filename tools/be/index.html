@@ -9,9 +9,6 @@
   <meta name="author" content="adiew">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://adi3www.fun/tools/be/">
-  <link rel="alternate" hreflang="en" href="https://adi3www.fun/tools/be/">
-  <link rel="alternate" hreflang="id" href="https://adi3www.fun/id/tools/be/">
-  <link rel="alternate" hreflang="x-default" href="https://adi3www.fun/tools/be/">
 
   <!-- open graph -->
   <meta property="og:type" content="website">
@@ -39,8 +36,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=183840001d">
-  <script src="/i18n.js?v=ddaed570dc"></script>
+  <link rel="stylesheet" href="/style.css?v=25ac4c6c01">
 
   <!-- structured data (seo) -->
   <script type="application/ld+json">
@@ -102,14 +98,11 @@
 </head>
 <body class="page-sub">
   <main>
-    <div class="topbar">
-      <nav class="crumb" aria-label="breadcrumb" data-i-aria-label="nav.crumb"><a href="/">adiew</a> / <a href="/tools/">tools</a> / break even calc</nav>
-      <a class="lang-btn" data-lang-toggle href="/id/tools/be/" hreflang="id" aria-label="ganti ke bahasa indonesia"><span class="lang-label" lang="id">bahasa</span></a>
-    </div>
+    <nav class="crumb" aria-label="breadcrumb"><a href="/">adiew</a> / <a href="/tools/">tools</a> / break even calc</nav>
 
     <div class="head">
       <h1>break even calc</h1>
-      <p class="bio"><span class="t t-be"><span class="t-text" data-i="be.bio">down bad? get back to even.</span><span class="cursor" aria-hidden="true"></span></span></p>
+      <p class="bio"><span class="t t-be"><span class="t-text">down bad? get back to even.</span><span class="cursor" aria-hidden="true"></span></span></p>
     </div>
 
     <hr>
@@ -117,22 +110,22 @@
     <noscript><p class="err">this calculator needs javascript.</p></noscript>
 
     <div class="tabs">
-      <button type="button" class="tab on" data-mode="mc" aria-pressed="true" data-i="be.tab.mc">[ by mc ]</button>
-      <button type="button" class="tab" data-mode="loss" aria-pressed="false" data-i="be.tab.loss">[ by loss % ]</button>
+      <button type="button" class="tab on" data-mode="mc" aria-pressed="true">[ by mc ]</button>
+      <button type="button" class="tab" data-mode="loss" aria-pressed="false">[ by loss % ]</button>
     </div>
 
     <div class="grid" id="p-mc">
-      <label><span data-i="be.avg">avg buy (mc)</span><input id="avg" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-      <label><span data-i="be.now">current mc</span><input id="now" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label><span>avg buy (mc)</span><input id="avg" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label><span>current mc</span><input id="now" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     </div>
     <div id="p-loss" hidden>
-      <label><span data-i="be.loss">current loss (%)</span><input id="loss" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label><span>current loss (%)</span><input id="loss" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     </div>
-    <p class="hint" id="hint" data-i="hint.mc">market cap in usd. you can type k, m or b, like 200k or 1.5m.</p>
+    <p class="hint" id="hint">market cap in usd. you can type k, m or b, like 200k or 1.5m.</p>
 
     <div class="privacy">
-      <p class="hint" data-i="calc.privacy">calculations run in your browser. this page uses no google analytics.</p>
-      <button type="button" class="tab" id="clear-all" data-i="calc.clear">[ clear all ]</button>
+      <p class="hint">calculations run in your browser. this page uses no google analytics.</p>
+      <button type="button" class="tab" id="clear-all">[ clear all ]</button>
     </div>
 
     <hr>
@@ -142,29 +135,28 @@
     <hr>
 
     <section class="about worked">
-      <h2 data-i="example.loss.h">why a 75% bounce falls short</h2>
-      <p data-i="example.loss.1">say $400 falls to $100. a 75% bounce adds $75 to the remaining $100, leaving $175. you’re still $225 short. to close the original $300 gap from $100, you need <strong>+300%, or 4× in total</strong>.</p>
-      <p data-i="example.loss.2">change the loss to 80%. just $80 remains from the same $400, so the target becomes 5×. the last five percentage points cost a whole extra multiple. a complete loss leaves no starting balance to grow.</p>
-      <button type="button" class="tab" data-example="loss" hidden data-i="example.loss.button">[ try a 75% loss ]</button>
-      <p role="status" class="note" hidden data-i="example.busy">your entries are untouched. empty these fields first or use “clear all” to reset every tab.</p>
+      <h2>why a 75% bounce falls short</h2>
+      <p>say $400 falls to $100. a 75% bounce adds $75 to the remaining $100, leaving $175. you’re still $225 short. to close the original $300 gap from $100, you need <strong>+300%, or 4× in total</strong>.</p>
+      <p>change the loss to 80%. just $80 remains from the same $400, so the target becomes 5×. the last five percentage points cost a whole extra multiple. a complete loss leaves no starting balance to grow.</p>
+      <button type="button" class="tab" data-example="loss" hidden>[ try a 75% loss ]</button>
+      <p role="status" class="note" hidden>your entries are untouched. empty these fields first or use “clear all” to reset every tab.</p>
     </section>
 
     <hr>
 
     <section class="about">
-      <h2 data-i="how">how it works</h2>
-      <p data-i="be.p1">a loss is harder to recover than it looks. if a coin drops 50%, it has to go up 100% to get you back to even, because you are now working with half the money.</p>
-      <p data-i="be.p2">the formula: needed gain = loss / (100 - loss). a 50% loss needs +100%. a 75% loss needs +300%. a 90% loss needs +900%.</p>
-      <p data-i="be.p3">use the mc tab to compare your avg buy with the current market cap, or the loss tab if you already know your loss in percent. the multiple is how many times the current price must grow, like 2x for a 50% loss.</p>
-      <p data-i="be.p4">estimates only, before fees and slippage. not financial advice. see also: <a href="/tools/dca/">dca calc</a>.</p>
+      <h2>how it works</h2>
+      <p>a loss is harder to recover than it looks. if a coin drops 50%, it has to go up 100% to get you back to even, because you are now working with half the money.</p>
+      <p>the formula: needed gain = loss / (100 - loss). a 50% loss needs +100%. a 75% loss needs +300%. a 90% loss needs +900%.</p>
+      <p>use the mc tab to compare your avg buy with the current market cap, or the loss tab if you already know your loss in percent. the multiple is how many times the current price must grow, like 2x for a 50% loss.</p>
+      <p>estimates only, before fees and slippage. not financial advice. see also: <a href="/tools/dca/">dca calc</a>.</p>
     </section>
   </main>
 
   <footer>
-    <nav class="footer-nav" aria-label="site navigation" data-i-aria-label="nav.site">
-      <a href="/"><span class="b" aria-hidden="true">[ </span><span data-i="nav.home">home</span><span class="b" aria-hidden="true"> ]</span></a>
-      <a href="/about/"><span class="b" aria-hidden="true">[ </span><span data-i="nav.about">about</span><span class="b" aria-hidden="true"> ]</span></a>
-      <a href="/journal/"><span class="b" aria-hidden="true">[ </span>journal<span class="b" aria-hidden="true"> ]</span></a>
+    <nav class="footer-nav" aria-label="site navigation">
+      <a href="/"><span class="b" aria-hidden="true">[ </span><span>home</span><span class="b" aria-hidden="true"> ]</span></a>
+      <a href="/about/"><span class="b" aria-hidden="true">[ </span><span>about</span><span class="b" aria-hidden="true"> ]</span></a>
       <a href="/tools/"><span class="b" aria-hidden="true">[ </span>tools<span class="b" aria-hidden="true"> ]</span></a>
       <details class="fm">
         <summary><span class="b" aria-hidden="true">[ </span>links <span class="pm" aria-hidden="true"></span><span class="b" aria-hidden="true"> ]</span></summary>
@@ -177,11 +169,12 @@
           <a href="https://open.spotify.com/user/31kq6tck5pgbsc7tm3xl42gslgkq" target="_blank" rel="noopener noreferrer">spotify</a>
         </div>
       </details>
+      <a href="/privacy/"><span class="b" aria-hidden="true">[ </span>privacy<span class="b" aria-hidden="true"> ]</span></a>
     </nav>
-    <p>© 2026 <a href="/">adiew</a> · <a href="/privacy/" data-i="nav.privacy">privacy</a></p>
+    <p>© 2026 <a href="/">adiew</a></p>
   </footer>
 
-  <script src="/tools/be/be.js?v=a338fcede7" defer></script>
+  <script src="/tools/be/be.js?v=f26d73d7af" defer></script>
   <script type="module" src="/tools/examples.js?v=db01890130"></script>
 </body>
 </html>

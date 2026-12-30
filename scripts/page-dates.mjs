@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const cwd = fileURLToPath(new URL('../', import.meta.url));
 const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 8e6 }).trimEnd();
 const day = (when) => new Date(when + 7 * 3600000).toISOString().slice(0, 10);
-export const latest = (...dates) => dates.filter(Boolean).sort().at(-1);
+const latest = (...dates) => dates.filter(Boolean).sort().at(-1);
 
 export function validDate(value, source) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value)) ||
@@ -26,9 +26,9 @@ if (historyAvailable && git('rev-parse', '--is-shallow-repository') === 'true') 
 }
 if (!historyAvailable && process.env.CF_PAGES === '1') throw new Error('Pages build needs Git history');
 
-function history(paths, options = []) {
+function history(file) {
   if (!historyAvailable) return [];
-  const log = git('log', '--format=%H %ct', ...options, '--', ...paths);
+  const log = git('log', '--format=%H %ct', '--', file);
   return log ? log.split('\n').map((row) => {
     const [sha, seconds] = row.split(' ');
     return { sha, date: day(Number(seconds) * 1000) };
@@ -47,9 +47,9 @@ function significant(text, file) {
   return text.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim();
 }
 
-export function sourceDate(file, published) {
-  const revisions = history([file]);
-  if (!revisions.length) return published || (historyAvailable ? day(Date.now()) : undefined);
+function sourceDate(file) {
+  const revisions = history(file);
+  if (!revisions.length) return historyAvailable ? day(Date.now()) : undefined;
   const current = significant(fs.readFileSync(cwd + file, 'utf8'), file);
   for (let i = 0; i < revisions.length; i++) {
     const item = revisions[i];
@@ -57,20 +57,15 @@ export function sourceDate(file, published) {
     if (!git('ls-tree', '--name-only', item.sha, '--', file)) break;
     const old = significant(git('show', item.sha + ':' + file), file);
     if (old !== current) return i ? revisions[i - 1].date : day(Date.now());
-    if (i === revisions.length - 1) return published || item.date;
+    if (i === revisions.length - 1) return item.date;
   }
   return revisions[0].date;
-}
-
-export function journalDate(posts) {
-  // Deleting the latest post is also an update to the list.
-  const changes = history([':(glob)content/journal/*.md', ':(exclude)content/journal/_*.md'], ['--diff-filter=ADR']);
-  return latest(...posts.map((p) => p.modified), changes.length > 1 && changes[0].date);
 }
 
 export function pageDate(file, html) {
   const dates = [sourceDate(file)];
   // Calculator logic is part of the page. Ignore global trackers, styling and cache keys.
+  if (html.includes('/tools/examples.js')) dates.push(sourceDate('tools/examples.js'));
   if (file.startsWith('tools/')) {
     const dir = file.slice(0, file.lastIndexOf('/') + 1);
     for (const script of fs.readdirSync(cwd + dir)) {

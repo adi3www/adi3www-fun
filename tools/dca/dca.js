@@ -2,7 +2,6 @@
   var $ = function (id) {
     return document.getElementById(id);
   };
-  var tr = window.I18N.t;
 
   // Parse market cap and USD input with optional k, m, or b suffix
   function num(id) {
@@ -52,12 +51,12 @@
     });
 
     if (empty) {
-      $('out').innerHTML = '<p class="hint">' + tr('fill in the four fields to see your new avg.') + '</p>';
+      $('out').innerHTML = '<p class="hint">' + 'fill in the four fields to see your new avg.' + '</p>';
       return;
     }
 
     if (!(avg > 0 && inv > 0 && now > 0 && amt >= 0)) {
-      $('out').innerHTML = '<p class="err">' + tr('avg buy, invested and current mc need numbers above 0. new buy can be 0 or more.') + '</p>';
+      $('out').innerHTML = '<p class="err">' + 'avg buy, invested and current mc need numbers above 0. new buy can be 0 or more.' + '</p>';
       return;
     }
 
@@ -67,19 +66,19 @@
     var down = chg <= 0;
 
     var html =
-      '<p class="big"><small>' + tr('your avg buy') + '</small>' +
+      '<p class="big"><small>' + 'your avg buy' + '</small>' +
       '<strong>' + fp(avg) + ' mc → ' + fp(newAvg) + ' mc</strong>' +
-      '<em class="' + (down ? 'good' : 'bad') + '">(' + Math.abs(chg).toFixed(2) + '% ' + tr(down ? 'lower' : 'higher') + ')</em></p>';
+      '<em class="' + (down ? 'good' : 'bad') + '">(' + Math.abs(chg).toFixed(2) + '% ' + (down ? 'lower' : 'higher') + ')</em></p>';
 
-    html += row(tr('total invested'), fu(inv + amt));
+    html += row('total invested', fu(inv + amt));
     // At constant supply, a purchase at the current price changes exposure,
     // while the existing dollar P/L is unchanged before fees and slippage.
     var pnl = inv * (now / avg - 1);
-    html += row(tr('value at current mc'), fu(units * now));
-    html += row(tr('profit or loss before fees'), (pnl < 0 ? '-' : '') + fu(Math.abs(pnl)), pnl < 0 ? 'bad' : 'good');
-    if (newAvg > now) html += row(tr('gain to break even'), pc((newAvg / now - 1) * 100));
-    html += row(tr('current mc vs your old avg'), pc((now / avg - 1) * 100), now <= avg ? 'bad' : 'good');
-    html += row(tr('current mc vs your new avg'), pc((now / newAvg - 1) * 100), now <= newAvg ? 'bad' : 'good');
+    html += row('value at current mc', fu(units * now));
+    html += row('profit or loss before fees', (pnl < 0 ? '-' : '') + fu(Math.abs(pnl)), pnl < 0 ? 'bad' : 'good');
+    if (newAvg > now) html += row('gain to break even', pc((newAvg / now - 1) * 100));
+    html += row('current mc vs your old avg', pc((now / avg - 1) * 100), now <= avg ? 'bad' : 'good');
+    html += row('current mc vs your new avg', pc((now / newAvg - 1) * 100), now <= newAvg ? 'bad' : 'good');
     $('out').innerHTML = html;
   }
 
@@ -87,8 +86,6 @@
   Array.prototype.forEach.call(fields, function (el) {
     el.addEventListener('input', calc);
   });
-
-  document.addEventListener('langchange', calc);
 
   // Include hidden inputs and clear rendered results before history snapshots.
   function clearAll() {

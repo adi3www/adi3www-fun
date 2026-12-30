@@ -7,11 +7,11 @@ body.page-sub.page-wide main {
 
 /* typewriter subtitle (29 characters) */
 .t-ip .t-text {
-  animation: reveal 1.9s steps(var(--n, 29)) 0.5s forwards;
+  animation: reveal 1.9s steps(29) 0.5s forwards;
 }
 
 .t-ip .cursor {
-  animation: type 1.9s steps(var(--n, 29)) 0.5s forwards, blink 1.1s steps(1) infinite;
+  animation: type 1.9s steps(29) 0.5s forwards, blink 1.1s steps(1) infinite;
 }
 
 .page-wide .tabs {

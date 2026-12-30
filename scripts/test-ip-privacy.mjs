@@ -34,7 +34,7 @@ async function load(url) {
     writes.push(path);
     globalThis.location = new URL(path, location);
   } };
-  globalThis.window = { history, I18N: { t: (text) => text }, addEventListener(type, fn) { this[type] = fn; } };
+  globalThis.window = { history, addEventListener(type, fn) { this[type] = fn; } };
   globalThis.document = {
     getElementById: get, addEventListener(type, fn) { this[type] = fn; },
     querySelectorAll: (q) => q === '#tabs .tab' ? cases.map(([name]) => get(name)) : []
@@ -57,7 +57,6 @@ for (const [name, fields, vals] of cases) {
   fields.forEach((id, i) => { get(id).value = vals[i]; });
   get(fields[0]).input();
   await delay(145);
-  document.langchange();
   assert.match(get('out').innerHTML, /data-copylink/);
   assert.equal(clipboard, '');
   assert.equal(location.href, root + '?source=sample');
@@ -66,7 +65,7 @@ for (const [name, fields, vals] of cases) {
   shared.push(clipboard);
   clipboard = '';
 }
-assert.deepEqual(writes, [], 'no URL changes while typing, calculating, switching languages or copying');
+assert.deepEqual(writes, [], 'no URL changes while typing, calculating or copying');
 get('clear-all').click();
 checkEmpty(get);
 

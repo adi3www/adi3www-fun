@@ -11,9 +11,8 @@ assert.equal(config.version, 1);
 for (const [, url] of read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)) {
   assert.ok(routed(new URL(url).pathname), 'missing nonce route for ' + url);
 }
-assert.ok(routed('/journal/future-post/'));
-for (const asset of ['/style.css', '/gtag-init.js', '/tools/ip/ui.js', '/journal/journal.css',
-  '/journal/social-preview.png', '/robots.txt', '/llms.txt', '/sitemap.xml']) {
+for (const asset of ['/style.css', '/gtag-init.js', '/tools/ip/ui.js', '/tools/examples.js',
+  '/robots.txt', '/llms.txt', '/sitemap.xml']) {
   assert.ok(!routed(asset), 'unnecessary Function invocation for ' + asset);
 }
 
@@ -56,8 +55,8 @@ for (const method of ['GET', 'HEAD']) {
     assert.ok(!headers.has('ETag') && !headers.has('Last-Modified'));
   }
 }
-// Both languages of all calculators exclude analytics, while the tools index keeps it.
-for (const path of ['/tools/ip/?v=2', '/id/tools/ip/', '/tools/dca/', '/id/tools/dca/', '/tools/be/', '/id/tools/be/', '/tools/', '/id/tools/']) {
+// All calculators exclude analytics, while the tools index keeps it.
+for (const path of ['/tools/ip/?v=2', '/tools/dca/', '/tools/be/', '/tools/']) {
   const request = new Request('https://adi3www.fun' + path);
   const next = () => {
     const headers = new Headers(baseline);
@@ -80,7 +79,7 @@ console.log('ok - Cloudflare CSP, nonce rotation, security headers, cache and st
 
 assert.ok(routed('/csp-report'));
 assert.ok(!routed('/.well-known/security.txt'));
-for (const page of ['/', '/privacy/', '/id/privacy/', '/tools/be/', '/id/tools/ip/']) {
+for (const page of ['/', '/privacy/', '/tools/be/', '/tools/ip/']) {
   const response = await onRequest({
     request: new Request('https://adi3www.fun' + page),
     next: () => new Response('', { headers: { 'Content-Type': 'text/html' } })

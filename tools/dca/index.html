@@ -9,9 +9,6 @@
   <meta name="author" content="adiew">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://adi3www.fun/tools/dca/">
-  <link rel="alternate" hreflang="en" href="https://adi3www.fun/tools/dca/">
-  <link rel="alternate" hreflang="id" href="https://adi3www.fun/id/tools/dca/">
-  <link rel="alternate" hreflang="x-default" href="https://adi3www.fun/tools/dca/">
 
   <!-- open graph -->
   <meta property="og:type" content="website">
@@ -39,8 +36,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=183840001d">
-  <script src="/i18n.js?v=ddaed570dc"></script>
+  <link rel="stylesheet" href="/style.css?v=25ac4c6c01">
 
   <!-- structured data (seo) -->
   <script type="application/ld+json">
@@ -102,14 +98,11 @@
 </head>
 <body class="page-sub">
   <main>
-    <div class="topbar">
-      <nav class="crumb" aria-label="breadcrumb" data-i-aria-label="nav.crumb"><a href="/">adiew</a> / <a href="/tools/">tools</a> / dca calc</nav>
-      <a class="lang-btn" data-lang-toggle href="/id/tools/dca/" hreflang="id" aria-label="ganti ke bahasa indonesia"><span class="lang-label" lang="id">bahasa</span></a>
-    </div>
+    <nav class="crumb" aria-label="breadcrumb"><a href="/">adiew</a> / <a href="/tools/">tools</a> / dca calc</nav>
 
     <div class="head">
       <h1>dca calc</h1>
-      <p class="bio"><span class="t t-dca"><span class="t-text" data-i="dca.bio">buy more. see how far your avg drops.</span><span class="cursor" aria-hidden="true"></span></span></p>
+      <p class="bio"><span class="t t-dca"><span class="t-text">buy more. see how far your avg drops.</span><span class="cursor" aria-hidden="true"></span></span></p>
     </div>
 
     <hr>
@@ -117,16 +110,16 @@
     <noscript><p class="err">this calculator needs javascript.</p></noscript>
 
     <div class="grid">
-      <label><span data-i="dca.avg">current avg buy (mc)</span><input id="avg" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-      <label><span data-i="dca.inv">current invested (usd)</span><input id="inv" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-      <label><span data-i="dca.now">current mc</span><input id="now" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-      <label><span data-i="dca.amt">new buy (usd)</span><input id="amt" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label><span>current avg buy (mc)</span><input id="avg" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label><span>current invested (usd)</span><input id="inv" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label><span>current mc</span><input id="now" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label><span>new buy (usd)</span><input id="amt" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     </div>
-    <p class="hint" data-i="hint.mc">market cap in usd. you can type k, m or b, like 200k or 1.5m.</p>
+    <p class="hint">market cap in usd. you can type k, m or b, like 200k or 1.5m.</p>
 
     <div class="privacy">
-      <p class="hint" data-i="calc.privacy">calculations run in your browser. this page uses no google analytics.</p>
-      <button type="button" class="tab" id="clear-all" data-i="calc.clear">[ clear all ]</button>
+      <p class="hint">calculations run in your browser. this page uses no google analytics.</p>
+      <button type="button" class="tab" id="clear-all">[ clear all ]</button>
     </div>
 
     <hr>
@@ -136,30 +129,29 @@
     <hr>
 
     <section class="about worked">
-      <h2 data-i="example.dca.h">does adding $300 cut a loss?</h2>
-      <p data-i="example.dca.1">start with $500 at a $200k market cap. at $100k, that position is worth $250. add $300 at that price and you now have <strong>$550 against $800 spent</strong>. the loss is still $250.</p>
-      <p data-i="example.dca.2">try changing the new buy from $300 to $0. the gain needed to break even jumps from 45.45% to 100%. the dollar loss stays put. this assumes unchanged token supply, with no fees or slippage.</p>
-      <button type="button" class="tab" data-example="dca" hidden data-i="example.dca.button">[ try the $300 example ]</button>
-      <p role="status" class="note" hidden data-i="example.busy">your entries are untouched. empty these fields first or use “clear all” to reset every tab.</p>
+      <h2>does adding $300 cut a loss?</h2>
+      <p>start with $500 at a $200k market cap. at $100k, that position is worth $250. add $300 at that price and you now have <strong>$550 against $800 spent</strong>. the loss is still $250.</p>
+      <p>try changing the new buy from $300 to $0. the gain needed to break even jumps from 45.45% to 100%. the dollar loss stays put. this assumes unchanged token supply, with no fees or slippage.</p>
+      <button type="button" class="tab" data-example="dca" hidden>[ try the $300 example ]</button>
+      <p role="status" class="note" hidden>your entries are untouched. empty these fields first or use “clear all” to reset every tab.</p>
     </section>
 
     <hr>
 
     <section class="about">
-      <h2 data-i="how">how it works</h2>
-      <p data-i="dca.p1">dca means buying more of the same coin over time. when you buy again at a lower market cap, your average buy moves down toward the current price.</p>
-      <p data-i="dca.p2">the math: new avg = (invested + new buy) / (invested / avg buy + new buy / current mc). each dollar buys more of the coin when the mc is lower, which is why the average falls.</p>
-      <p data-i="dca.p3">example: you put in $500 at a 200k avg, then add $300 at 100k. your avg drops to about 145k, which is 27% lower. you still need the coin to recover, but the pump needed to break even gets smaller.</p>
-      <p data-i="dca.p4">buying more lowers your average, but it also raises the amount you have at risk. only add to coins you would still buy today.</p>
-      <p data-i="dca.p5">estimates only, before fees and slippage. not financial advice. see also: <a href="/tools/be/">break even calc</a>.</p>
+      <h2>how it works</h2>
+      <p>dca means buying more of the same coin over time. when you buy again at a lower market cap, your average buy moves down toward the current price.</p>
+      <p>the math: new avg = (invested + new buy) / (invested / avg buy + new buy / current mc). each dollar buys more of the coin when the mc is lower, which is why the average falls.</p>
+      <p>example: you put in $500 at a 200k avg, then add $300 at 100k. your avg drops to about 145k, which is 27% lower. you still need the coin to recover, but the pump needed to break even gets smaller.</p>
+      <p>buying more lowers your average, but it also raises the amount you have at risk. only add to coins you would still buy today.</p>
+      <p>estimates only, before fees and slippage. not financial advice. see also: <a href="/tools/be/">break even calc</a>.</p>
     </section>
   </main>
 
   <footer>
-    <nav class="footer-nav" aria-label="site navigation" data-i-aria-label="nav.site">
-      <a href="/"><span class="b" aria-hidden="true">[ </span><span data-i="nav.home">home</span><span class="b" aria-hidden="true"> ]</span></a>
-      <a href="/about/"><span class="b" aria-hidden="true">[ </span><span data-i="nav.about">about</span><span class="b" aria-hidden="true"> ]</span></a>
-      <a href="/journal/"><span class="b" aria-hidden="true">[ </span>journal<span class="b" aria-hidden="true"> ]</span></a>
+    <nav class="footer-nav" aria-label="site navigation">
+      <a href="/"><span class="b" aria-hidden="true">[ </span><span>home</span><span class="b" aria-hidden="true"> ]</span></a>
+      <a href="/about/"><span class="b" aria-hidden="true">[ </span><span>about</span><span class="b" aria-hidden="true"> ]</span></a>
       <a href="/tools/"><span class="b" aria-hidden="true">[ </span>tools<span class="b" aria-hidden="true"> ]</span></a>
       <details class="fm">
         <summary><span class="b" aria-hidden="true">[ </span>links <span class="pm" aria-hidden="true"></span><span class="b" aria-hidden="true"> ]</span></summary>
@@ -172,11 +164,12 @@
           <a href="https://open.spotify.com/user/31kq6tck5pgbsc7tm3xl42gslgkq" target="_blank" rel="noopener noreferrer">spotify</a>
         </div>
       </details>
+      <a href="/privacy/"><span class="b" aria-hidden="true">[ </span>privacy<span class="b" aria-hidden="true"> ]</span></a>
     </nav>
-    <p>© 2026 <a href="/">adiew</a> · <a href="/privacy/" data-i="nav.privacy">privacy</a></p>
+    <p>© 2026 <a href="/">adiew</a></p>
   </footer>
 
-  <script src="/tools/dca/dca.js?v=692b39aa6e" defer></script>
+  <script src="/tools/dca/dca.js?v=a20a7c542c" defer></script>
   <script type="module" src="/tools/examples.js?v=db01890130"></script>
 </body>
 </html>

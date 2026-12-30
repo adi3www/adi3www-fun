@@ -17,7 +17,7 @@ for (const name of ['dca', 'be']) {
     });
     return elements.get(id);
   };
-  const win = { I18N: { t: text => text }, addEventListener(event, fn) { this[event] = fn; } };
+  const win = { addEventListener(event, fn) { this[event] = fn; } };
   const doc = {
     getElementById: element,
     querySelectorAll(selector) {
@@ -57,7 +57,6 @@ for (const name of ['dca', 'be']) {
     assert.match(element('out').innerHTML, /-\$250/);
     assert.match(element('out').innerHTML, /\+100\.00%/);
   }
-  doc.langchange();
   assert.equal(element('avg').value, '200k');
   element('clear-all').click();
   empty();

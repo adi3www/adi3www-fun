@@ -28,7 +28,7 @@ export async function onRequest({ request, next }) {
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
   // Keep analytics off the calculators and the privacy notice.
   const url = new URL(request.url);
-  const csp = /^\/(?:id\/)?(?:tools\/(?:ip|dca|be)|privacy)\/$/.test(url.pathname)
+  const csp = /^\/(?:tools\/(?:ip|dca|be)|privacy)\/$/.test(url.pathname)
     ? "default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     : headers.get('Content-Security-Policy');
   const enforced = csp.replace(/\bscript-src\s+/, "script-src 'nonce-" + nonce + "' ");

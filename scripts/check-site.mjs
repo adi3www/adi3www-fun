@@ -1,9 +1,8 @@
 // Run with: node scripts/check-site.mjs
-// Dependency-free sanity checks for the static site: metadata, navigation, links, structured data and translations.
+// Dependency-free sanity checks for the static site: metadata, navigation, links and structured data.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { verifyIndex } from './verify-index.mjs';
 
@@ -12,16 +11,16 @@ const ORIGIN = 'https://adi3www.fun';
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
 
-// file, public path, has the language switcher, listed in the sitemap
+// file, public path, listed in the sitemap
 const PAGES = [
-  { file: 'index.html', url: '/', lang: false, indexed: true, image: '/social-preview.png' },
-  { file: 'about/index.html', url: '/about/', lang: true, indexed: true, image: '/about/social-preview.png' },
-  { file: 'tools/index.html', url: '/tools/', lang: true, indexed: true, image: '/tools/social-preview.png' },
-  { file: 'tools/dca/index.html', url: '/tools/dca/', lang: true, indexed: true, image: '/tools/dca/social-preview.png' },
-  { file: 'tools/be/index.html', url: '/tools/be/', lang: true, indexed: true, image: '/tools/be/social-preview.png' },
-  { file: 'tools/ip/index.html', url: '/tools/ip/', lang: true, indexed: true, image: '/tools/ip/social-preview.png' },
-  { file: 'privacy/index.html', url: '/privacy/', lang: true, indexed: true, image: '/social-preview.png' },
-  { file: '404.html', url: null, lang: false, indexed: false, image: null }
+  { file: 'index.html', url: '/', indexed: true, image: '/social-preview.png' },
+  { file: 'about/index.html', url: '/about/', indexed: true, image: '/about/social-preview.png' },
+  { file: 'tools/index.html', url: '/tools/', indexed: true, image: '/tools/social-preview.png' },
+  { file: 'tools/dca/index.html', url: '/tools/dca/', indexed: true, image: '/tools/dca/social-preview.png' },
+  { file: 'tools/be/index.html', url: '/tools/be/', indexed: true, image: '/tools/be/social-preview.png' },
+  { file: 'tools/ip/index.html', url: '/tools/ip/', indexed: true, image: '/tools/ip/social-preview.png' },
+  { file: 'privacy/index.html', url: '/privacy/', indexed: true, image: '/social-preview.png' },
+  { file: '404.html', url: null, indexed: false, image: null }
 ];
 
 // the Links dropdown, in order: label, url, whether it is a referral (sponsored) link
@@ -42,16 +41,9 @@ const meta = (html, attr, name) => {
 };
 const strip = (s) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
-// load the translation dictionary without a browser
-const ctx = { document: { documentElement: { lang: 'id', classList: { add() {}, remove() {} } }, readyState: 'complete', querySelectorAll: () => [], addEventListener() {}, dispatchEvent() {} },
-  localStorage: { getItem: () => 'id', setItem() {} }, CustomEvent: function () {} };
-ctx.window = ctx;
-vm.runInNewContext(read('i18n.js'), ctx);
-const I18N = ctx.I18N;
-
 const pages = PAGES.map((p) => ({ ...p, html: read(p.file) }));
 
-t('every page opens and has one h1 and lang="en" by default', () => {
+t('every page opens and has one h1 and lang="en"', () => {
   for (const p of pages) {
     assert.match(p.html, /<html lang="en">/, p.file);
     assert.equal((p.html.match(/<h1[ >]/g) || []).length, 1, p.file + ' h1');
@@ -142,54 +134,14 @@ t('navigation: same Links dropdown on every page, no trade or contact menu', () 
   }
 });
 
-t('navigation: journal link sits right after about on every page', () => {
-  for (const p of pages) {
-    const nav = p.html.match(/<nav class="footer-nav"[\s\S]*?<\/nav>/)[0];
-    const links = [...nav.matchAll(/<a href="(\/[^"]*)"/g)].map((m) => m[1]);
-    const i = links.indexOf('/journal/');
-    assert.ok(i > 0, p.file + ' has no journal link');
-    assert.equal(links[i - 1], p.file === 'about/index.html' ? '/' : '/about/', p.file + ' journal must follow about (home on the about page)');
+t('privacy follows links in every footer', () => {
+  for (const { file, html } of pages) {
+    const footer = html.match(/<footer>([\s\S]*?)<\/footer>/)[1];
+    assert.match(footer, /<\/details>\s*<a href="\/privacy\/"[^>]*>.*?privacy.*?<\/a>\s*<\/nav>/, file);
+    assert.equal((footer.match(/href="\/privacy\/"/g) || []).length, 1, file);
+    assert.match(footer, /<p>© \d{4} (?:<a href="\/">)?adiew(?:<\/a>)?<\/p>/, file);
+    assert.doesNotMatch(html, /hreflang=|data-lang-toggle|data-i[=-]/, file);
   }
-});
-
-t('language button: present on every page except home, label starts as "bahasa"', () => {
-  for (const p of pages) {
-    const has = /data-lang-toggle/.test(p.html);
-    assert.equal(has, p.lang, p.file + ' language button');
-    assert.equal(/src="\/i18n\.js(?:\?v=[a-f0-9]+)?"/.test(p.html), p.lang, p.file + ' i18n.js');
-    if (has) {
-      assert.match(p.html, /<span class="lang-label" lang="id">bahasa<\/span>/);
-      // one row with the breadcrumb on the left and the button on the right, never inside the footer
-      assert.match(p.html, /<div class="topbar[^"]*">\s*<nav class="crumb"[\s\S]*?<\/nav>\s*<a class="lang-btn" data-lang-toggle/, p.file + ' topbar');
-      assert.ok(!/<footer>[\s\S]*data-lang-toggle/.test(p.html), p.file + ' button still in footer');
-    }
-  }
-});
-
-t('every data-i key has an indonesian translation', () => {
-  const S = I18N.dict.S;
-  let keys = 0;
-  for (const p of pages.filter((x) => x.lang)) {
-    for (const m of p.html.matchAll(/data-i(?:-placeholder|-aria-label)?="([^"]+)"/g)) {
-      assert.ok(Object.prototype.hasOwnProperty.call(S, m[1]), p.file + ' missing key ' + m[1]);
-      keys++;
-    }
-  }
-  assert.ok(keys > 60);
-  for (const k of Object.keys(S)) {
-    assert.ok(pages.some((p) => p.html.includes('"' + k + '"')) || read('scripts/locales.mjs').includes("'" + k + "'") || read('scripts/build-journal.mjs').includes('"' + k + '"'), 'unused translation key ' + k);
-  }
-});
-
-t('script translations: templates, patterns and unknown text', () => {
-  assert.equal(I18N.lang(), 'id');
-  assert.equal(I18N.t('{n} subnets of /{p}', { n: 8, p: 20 }), '8 subnet /20');
-  assert.equal(I18N.t('line 2: hosts must be between 1 and 2147483648'), 'baris 2: jumlah host harus antara 1 dan 2147483648');
-  assert.equal(I18N.t('spans several ranges: private network ... loopback'), 'mencakup beberapa rentang: network privat ... loopback');
-  assert.equal(I18N.t('too small (smallest is /28)'), 'terlalu kecil (terkecil /28)');
-  const before = I18N.missing.length;
-  assert.equal(I18N.t('a sentence nobody translated'), 'a sentence nobody translated');
-  assert.equal(I18N.missing.length, before + 1);
 });
 
 t('no inline scripts, no analytics on calculators, google tag loads in order elsewhere', () => {
@@ -205,7 +157,7 @@ t('no inline scripts, no analytics on calculators, google tag loads in order els
     if (['/tools/ip/', '/tools/be/', '/tools/dca/'].includes(p.url)) {
       assert.doesNotMatch(p.html, /gtag-init|googletagmanager|google-analytics|cloudflareinsights/i);
       assert.match(p.html, /id="clear-all"/);
-      assert.match(p.html, /data-i="(?:ip|calc)\.privacy"/);
+      assert.match(p.html, /class="privacy"/);
       continue;
     }
     const init = p.html.indexOf('src="/gtag-init.js"');
@@ -230,52 +182,6 @@ t('internal links and assets resolve to files', () => {
 });
 
 t('sitemap, guide, dates and canonical pages match', verifyIndex);
-
-t('journal: generated pages are complete, consistent and in the sitemap', () => {
-  const listFile = 'journal/index.html';
-  assert.ok(exists(listFile), 'run npm run journal');
-  const list = read(listFile);
-  const slugs = ['journal', 'id/journal'].flatMap(dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })
-    .filter(d => d.isDirectory() && exists(dir + '/' + d.name + '/index.html')).map(d => dir + '/' + d.name + '/index.html'));
-  const sm = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((l) => l.includes('/journal/'));
-  const src = fs.existsSync(path.join(ROOT, 'content/journal')) ? fs.readdirSync(path.join(ROOT, 'content/journal')).filter((f) => f.endsWith('.md') && !f.startsWith('_')) : [];
-  const expected = src.flatMap(file => {
-    const raw = read('content/journal/' + file);
-    const slug = file.slice(11, -3);
-    const languages = /^=== id ===/m.test(raw) ? ['en', 'id'] : [/^lang: id/m.test(raw) ? 'id' : 'en'];
-    return languages.map(lang => (lang === 'id' ? 'id/' : '') + 'journal/' + slug + '/index.html');
-  });
-  assert.deepEqual(slugs.sort(), expected.sort(), 'every article needs the correct language pages');
-  assert.equal(sm.length, slugs.length ? slugs.length + 2 : 0, 'sitemap journal entries');
-  assert.match(list, slugs.length ? /content="index, follow/ : /content="noindex/, 'list robots');
-  const image = list.match(/property="og:image" content="https:\/\/adi3www\.fun(\/[^"]+)"/)[1];
-  assert.ok(exists(image.slice(1)), 'journal og:image missing: ' + image);
-  for (const f of [listFile, 'id/' + listFile, ...slugs]) {
-    const html = read(f);
-    const isList = f.endsWith(listFile);
-    const lang = f.startsWith('id/') ? 'id' : 'en';
-    const url = '/' + f.replace(/index\.html$/, '');
-    assert.equal(html.match(/rel="canonical" href="([^"]*)"/)[1], ORIGIN + url, f + ' canonical');
-    assert.equal(meta(html, 'property', 'og:url'), ORIGIN + url, f + ' og:url');
-    assert.equal(meta(html, 'property', 'og:title'), meta(html, 'name', 'twitter:title'), f + ' og/twitter title');
-    assert.ok(meta(html, 'name', 'description').length > 0 && meta(html, 'name', 'description').length <= 160, f + ' description length');
-    assert.equal((html.match(/<h1[ >]/g) || []).length, 1, f + ' h1');
-    assert.match(html, /<script src="\/i18n\.js\?v=[a-f0-9]+"><\/script>/);
-    assert.match(html, /<script src="\/gtag-init\.js"><\/script>/);
-    if (html.includes('data-lang-toggle')) assert.match(html, /<div class="topbar">\s*<nav class="crumb"[\s\S]*?<\/nav>\s*<a class="lang-btn" data-lang-toggle/, f + ' topbar');
-    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-    assert.equal(blocks.length, 1);
-    JSON.parse(blocks[0][1]);
-    const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>/g)].filter((m) => !/application\/ld\+json/.test(m[1]));
-    assert.equal(inline.length, 0, f + ' inline script');
-    if (!isList) assert.ok(sm.includes(ORIGIN + url), f + ' not in sitemap');
-    assert.equal(html.includes('<a href="' + (lang === 'id' ? '/id' : '') + '/journal/"><span class="b"'), !isList, f + ' nav journal link');
-    assert.ok(html.includes('<html lang="' + lang + '">'));
-    assert.doesNotMatch(html, /data-post-lang|data-text-id/);
-    if (!isList) assert.ok(html.includes('<article class="post" lang="' + lang + '">'));
-    for (const m of html.matchAll(/data-i(?:-placeholder|-aria-label)?="([^"]+)"/g)) assert.ok(I18N.dict.S[m[1]] !== undefined, f + ' missing key ' + m[1]);
-  }
-});
 
 t('no automatic social preview capture is left', () => {
   assert.ok(!exists('.gitlab-ci.yml'), '.gitlab-ci.yml still exists');

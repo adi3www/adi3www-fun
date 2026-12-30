@@ -1,16 +1,15 @@
-// Check the generated HTML, including localized pages and single-language posts.
 import assert from 'node:assert/strict';
 import { discover, origin } from './site-index.mjs';
 
 const calculatorNames = {
-  dca: { en: 'memecoin dca calculator', id: 'kalkulator dca crypto' },
-  be: { en: 'crypto break even calculator', id: 'kalkulator balik modal crypto' },
-  ip: { en: 'ip subnet calculator', id: 'kalkulator subnet ipv4 & ipv6' }
+  dca: 'memecoin dca calculator',
+  be: 'crypto break even calculator',
+  ip: 'ip subnet calculator'
 };
 const pages = new Map();
 for (const { url, html, indexed } of discover()) {
   // Keep auto-discovery open to other hand-written pages without a profile.
-  if (!indexed || !/^\/(?:$|(?:id\/)?(?:about|privacy|tools(?:\/(?:dca|be|ip))?|journal(?:\/[a-z0-9-]+)?)\/$)/.test(url)) continue;
+  if (!indexed || !/^\/(?:$|(?:about|privacy|tools(?:\/(?:dca|be|ip))?)\/$)/.test(url)) continue;
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
   assert.equal(blocks.length, 1, url + ' needs one JSON-LD block');
   const data = JSON.parse(blocks[0][1]);
@@ -24,7 +23,7 @@ const person = site.publisher;
 assert.equal(site['@type'], 'WebSite');
 assert.equal(site['@id'], origin + '/#website');
 assert.equal(site.url, origin + '/');
-assert.deepEqual(site.inLanguage, ['en', 'id']);
+assert.equal(site.inLanguage, 'en');
 assert.equal(site.name, 'adiew');
 assert.equal(page.about['@id'], origin + '/#person');
 assert.equal(page.isPartOf['@id'], site['@id']);
@@ -49,14 +48,11 @@ for (const url of person.sameAs) {
 for (const [url, { graph, html }] of pages) {
   if (url === site.url) continue;
   const [main, crumbs] = graph;
-  const lang = url.startsWith(origin + '/id/') ? 'id' : 'en';
-  const base = origin + (lang === 'id' ? '/id' : '');
-  const profile = base + '/about/';
-  const article = main['@type'] === 'BlogPosting';
+  const profile = origin + '/about/';
   assert.equal(main.url, url, url);
   assert.ok(main['@id'].startsWith(url + '#'), url);
-  assert.equal(main.inLanguage, lang, url);
-  assert.equal(main.isPartOf['@id'], article ? base + '/journal/#blog' : site['@id'], url);
+  assert.equal(main.inLanguage, 'en', url);
+  assert.equal(main.isPartOf['@id'], site['@id'], url);
   assert.equal(crumbs['@type'], 'BreadcrumbList', url);
   assert.equal(crumbs.itemListElement.at(-1).item, url, url);
   if (url === profile) {
@@ -66,7 +62,7 @@ for (const [url, { graph, html }] of pages) {
       assert.deepEqual(owner[key], person[key], url + ' ' + key);
     }
     assert.equal(owner.url, profile);
-    const roles = lang === 'id' ? ['akuntan', 'musisi', 'tukang utak-atik', 'degen'] : ['accountant', 'musician', 'tinkerer', 'degen'];
+    const roles = ['accountant', 'musician', 'tinkerer', 'degen'];
     assert.equal(owner.description, roles.join(', '));
     assert.deepEqual(owner.jobTitle, roles.slice(0, 2));
     for (const role of roles) assert.ok(html.includes('[ ' + role + ' ]</h2>'), role);
@@ -75,13 +71,13 @@ for (const [url, { graph, html }] of pages) {
   }
   assert.equal(pages.get(profile).graph[0].mainEntity['@id'], main.author['@id'], url);
   assert.equal(main.author['@type'], 'Person', url);
-  if (url === base + '/privacy/') assert.equal(main['@type'], 'WebPage');
+  if (url === origin + '/privacy/') assert.equal(main['@type'], 'WebPage');
   assert.equal(main.author.name, person.name, url);
   assert.equal(main.author.url, profile, url);
   const tool = url.match(/\/tools\/(dca|be|ip)\/$/)?.[1];
   if (tool) {
     assert.equal(main['@type'], 'WebApplication', url);
-    assert.equal(main.name, calculatorNames[tool][lang], url);
+    assert.equal(main.name, calculatorNames[tool], url);
     assert.equal(main.alternateName, html.match(/<h1>([^<]+)<\/h1>/)[1], url);
     const title = html.match(/<title>([^<]+)<\/title>/)[1].replaceAll('&amp;', '&');
     const desc = html.match(/<meta name="description" content="([^"]+)">/)[1].replaceAll('&amp;', '&');
@@ -89,20 +85,5 @@ for (const [url, { graph, html }] of pages) {
     assert.ok(title.length <= 70 && desc.length >= 50 && desc.length <= 160, url);
     assert.equal(main.description, desc, url);
   }
-  if (article) {
-    assert.equal(main.mainEntityOfPage, url);
-    assert.ok(html.includes('property="article:author" content="' + profile + '"'));
-    const blog = pages.get(base + '/journal/').graph[0];
-    assert.equal(blog['@id'], main.isPartOf['@id']);
-    assert.ok(blog.blogPost.some(item => item['@id'] === main['@id']), url);
-  }
-  if (main['@type'] === 'Blog') {
-    for (const entry of main.blogPost) {
-      const post = pages.get(entry.url).graph[0];
-      for (const key of ['@id', '@type', 'inLanguage', 'headline', 'datePublished', 'dateModified']) {
-        assert.equal(entry[key], post[key], entry.url + ' ' + key);
-      }
-    }
-  }
 }
-console.log('ok - one adiew identity, translated profiles and authorship across ' + pages.size + ' managed pages');
+console.log('ok - one adiew identity, profile and authorship across ' + pages.size + ' managed pages');

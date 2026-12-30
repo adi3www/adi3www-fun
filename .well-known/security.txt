@@ -1,6 +1,6 @@
 Contact: https://github.com/adi3www/adi3www-fun/security/policy
 Contact: https://x.com/adi3www
 Expires: 2027-12-01T00:00:00Z
-Preferred-Languages: id, en
+Preferred-Languages: en
 Canonical: https://adi3www.fun/.well-known/security.txt
 Policy: https://github.com/adi3www/adi3www-fun/security/policy
