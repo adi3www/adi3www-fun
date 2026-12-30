@@ -40,7 +40,7 @@ jobs:
         id: generated
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
-          changes=$(git status --porcelain)
+          changes=$(git status --porcelain -- sitemap.xml llms.txt _routes.json)
           if [[ -n "$changes" ]]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
@@ -56,8 +56,11 @@ jobs:
       needs.check.outputs.changed == 'true'
     permissions:
       contents: write
+      actions: write # Dispatch this workflow on the generated commit.
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 20
+    env:
+      SYNC_BRANCH: ci/index-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - *checkout
       - *node
@@ -74,9 +77,54 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'refresh sitemap, guide and routes'
-          echo "committed=true" >> "$GITHUB_OUTPUT"
-      - name: Push without overwriting newer commits
-        if: steps.commit.outputs.committed == 'true'
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Stage the generated commit on a fresh branch
+        if: steps.commit.outputs.sha != ''
+        id: stage
         env:
           GH_TOKEN: ${{ github.token }}
-        run: git -c credential.helper='!gh auth git-credential' push origin HEAD:main
+        run: |
+          ref="refs/heads/$SYNC_BRANCH"
+          git -c credential.helper='!gh auth git-credential' push --force-with-lease="$ref:" origin "HEAD:$ref"
+          echo "created=true" >> "$GITHUB_OUTPUT"
+      - name: Run the required check on the exact commit
+        if: steps.stage.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          # Token pushes do not trigger the push workflow. Dispatch explicitly.
+          api="repos/$GITHUB_REPOSITORY/actions"
+          run_id=$(gh api -X POST "$api/workflows/site-index.yml/dispatches" \
+            -H "X-GitHub-Api-Version: 2026-03-10" -f ref="$SYNC_BRANCH" --jq '.workflow_run_id')
+          [[ "$run_id" =~ ^[0-9]+$ ]] || exit 1
+          echo "Checking $EXPECTED_SHA in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run_id"
+          for _ in {1..90}; do
+            run=$(gh api "$api/runs/$run_id")
+            jq -e --arg sha "$EXPECTED_SHA" --arg branch "$SYNC_BRANCH" \
+              '.head_sha == $sha and .head_branch == $branch and .event == "workflow_dispatch"' <<< "$run" >/dev/null
+            if jq -e '.status == "completed"' <<< "$run" >/dev/null; then
+              jq -e '.conclusion == "success"' <<< "$run" >/dev/null
+              gh api "$api/runs/$run_id/jobs" | jq -e \
+                'any(.jobs[]; .name == "Build and test" and .conclusion == "success")' >/dev/null
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Timed out waiting for Build and test"
+          exit 1
+      - name: Fast-forward main to the tested commit
+        if: success() && steps.stage.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          git -c credential.helper='!gh auth git-credential' push origin "$EXPECTED_SHA:refs/heads/main"
+      - name: Remove only the unchanged temporary branch
+        if: always() && steps.stage.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          ref="refs/heads/$SYNC_BRANCH"
+          git -c credential.helper='!gh auth git-credential' push --force-with-lease="$ref:$EXPECTED_SHA" origin ":$ref"
