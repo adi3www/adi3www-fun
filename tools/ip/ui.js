@@ -273,7 +273,8 @@ function runVlsm([netText, reqText, model]) {
   } else if (!plan.error) {
     html += '<p class="hint">' + esc(tr('the parent network is completely used.')) + '</p>';
   }
-  return html + actions();
+  // Don't copy unparsed lines into a link for a partially valid plan.
+  return errors.length ? html : html + actions();
 }
 
 // ------------------------------------------------------------------ range tab
@@ -300,7 +301,8 @@ function runRange([text]) {
 
   html += '<p class="summary"><strong>' + esc(tr(result.length === 1 ? '{n} entries become {m} cidr block' : '{n} entries become {m} cidr blocks', { n: items.length, m: result.length })) + '</strong><span>' + esc(totals.join(', ')) + '</span></p>';
   html += '<pre class="list" id="range-out">' + esc(lines) + '</pre>';
-  html += '<p class="actions">' + copyButton('range-out') + ' <button type="button" class="tab" data-copylink>' + esc(tr('[ copy link ]')) + '</button></p>';
+  const share = errors.length ? '' : ' <button type="button" class="tab" data-copylink>' + esc(tr('[ copy link ]')) + '</button>';
+  html += '<p class="actions">' + copyButton('range-out') + share + '</p>';
   return html;
 }
 
@@ -363,21 +365,28 @@ function setValues(tab, vals) {
   });
 }
 
-function writeHash() {
+// Build a portable link only on explicit copy. Never put inputs in the address bar.
+function shareLink() {
   const vals = values(current);
-  const hasContent = vals.some((v, i) => String(v).trim() && !(current === 'vlsm' && i === 2 && v === 'std'));
-  const hash = hasContent ? '#' + current + ':' + encodeURIComponent(JSON.stringify(vals)) : current === 'calc' ? '' : '#' + current;
-  if (window.history && history.replaceState) history.replaceState(null, '', location.pathname + hash);
+  if (current === 'subnet' && vals[1].trim()) vals[2] = ''; // unused when a prefix was supplied
+  return location.origin + location.pathname + '#' + current + ':' + encodeURIComponent(JSON.stringify(vals));
+}
+
+function resetFields() {
+  clearTimeout(timer);
+  for (const tab of Object.values(TABS)) {
+    for (const id of tab.fields) $(id).value = id === 'vlsm-model' ? 'std' : '';
+  }
 }
 
 function render() {
+  clearTimeout(timer);
   const tab = TABS[current];
   const vals = values(current);
   const out = $('out');
   const filled = vals.some((v, i) => String(v).trim() && !(current === 'vlsm' && i === 2));
   if (!filled) {
     out.innerHTML = '<p class="hint">' + esc(tr(tab.empty)) + '</p>';
-    writeHash();
     return;
   }
   try {
@@ -386,11 +395,12 @@ function render() {
     if (!(e instanceof ip.ParseError)) throw e;
     out.innerHTML = '<p class="err">' + esc(tr(e.message)) + '</p>';
   }
-  writeHash();
 }
 
 function schedule() {
   clearTimeout(timer);
+  // Don't let a previous result share partially edited or invalid input.
+  for (const button of $('out').querySelectorAll('button')) button.disabled = true;
   timer = setTimeout(render, 120);
 }
 
@@ -410,16 +420,22 @@ function showTab(name, doRender = true) {
 function loadHash() {
   const raw = location.hash.slice(1);
   if (!raw) return false;
+  // Existing links are one-time imports for this visit. A reload starts clean.
+  history.replaceState(null, '', location.pathname);
   const i = raw.indexOf(':');
   const name = i === -1 ? raw : raw.slice(0, i);
-  if (!TABS[name]) return false;
+  if (!Object.prototype.hasOwnProperty.call(TABS, name)) return false;
   if (i !== -1) {
+    let vals;
     try {
-      const vals = JSON.parse(decodeURIComponent(raw.slice(i + 1)));
-      if (Array.isArray(vals)) setValues(name, vals);
-    } catch (e) {
-      /* ignore a broken link and start empty */
+      vals = JSON.parse(decodeURIComponent(raw.slice(i + 1)));
+    } catch {
+      return false;
     }
+    if (!Array.isArray(vals) || vals.length !== TABS[name].fields.length ||
+        !vals.every((v) => typeof v === 'string')) return false;
+    if (name === 'vlsm' && !['std', 'aws', 'azure', 'gcp'].includes(vals[2])) return false;
+    setValues(name, vals);
   }
   showTab(name);
   return true;
@@ -464,7 +480,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest ? e.target.closest('button') : null;
   if (!t) return;
   if (t.hasAttribute('data-copylink')) {
-    copyText(location.href, t);
+    copyText(shareLink(), t);
   } else if (t.hasAttribute('data-copy')) {
     const el = $(t.getAttribute('data-copy'));
     if (el) copyText(el.textContent, t);
@@ -477,9 +493,26 @@ Array.prototype.forEach.call(document.querySelectorAll('#tabs .tab'), (b) => {
 
 Object.keys(TABS).forEach((t) => {
   TABS[t].fields.forEach((id) => {
-    $(id).addEventListener('input', schedule);
-    $(id).addEventListener('change', schedule);
+    $(id).addEventListener(id === 'vlsm-model' ? 'change' : 'input', schedule);
   });
+});
+
+$('clear-all').addEventListener('click', () => {
+  resetFields();
+  render();
+  $(TABS[current].fields[0]).focus();
+});
+
+// Clear the form and the rendered results before a page enters the back/forward cache.
+window.addEventListener('pagehide', () => {
+  resetFields();
+  $('out').textContent = '';
+});
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) {
+    resetFields();
+    render();
+  }
 });
 
 window.addEventListener('hashchange', () => {
@@ -492,4 +525,5 @@ document.addEventListener('langchange', () => {
 });
 
 buildChips();
+resetFields();
 if (!loadHash()) showTab('calc');

@@ -26,7 +26,10 @@ export async function onRequest({ request, next }) {
   // Cloudflare reads this header and applies the nonce to its own injected scripts.
   // Never grant it to arbitrary inline scripts in the HTML.
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
-  const csp = headers.get('Content-Security-Policy');
+  // The IP calculator only needs local assets and Cloudflare's same-origin challenge.
+  const csp = new URL(request.url).pathname === '/tools/ip/'
+    ? "default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    : headers.get('Content-Security-Policy');
   headers.set('Content-Security-Policy', csp.replace(/\bscript-src\s+/, "script-src 'nonce-" + nonce + "' "));
   headers.set('Cache-Control', 'private, no-store');
   headers.delete('ETag');

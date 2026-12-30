@@ -37,8 +37,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/tools/ip/ip.css">
-  <script src="/i18n.js"></script>
+  <link rel="stylesheet" href="/tools/ip/ip.css?v=2">
+  <script src="/i18n.js?v=2"></script>
 
   <!-- structured data (seo) -->
   <script type="application/ld+json">
@@ -90,10 +90,6 @@
     ]
   }
   </script>
-
-  <!-- google tag -->
-  <script src="/gtag-init.js"></script>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PDQCGPMB"></script>
 </head>
 <body class="page-sub page-wide">
   <main>
@@ -165,6 +161,11 @@
       <div class="chips" data-chips="check"></div>
     </section>
 
+    <div class="privacy">
+      <p class="hint" data-i="ip.privacy">calculations run in your browser. [ copy link ] shares the inputs from this tab with anyone who gets the link.</p>
+      <button type="button" class="tab" id="clear-all" data-i="ip.clear">[ clear all ]</button>
+    </div>
+
     <hr>
 
     <div id="out" aria-live="polite"></div>
@@ -176,7 +177,7 @@
       <p data-i="ip.p1">an address and a netmask are just numbers. the network address is the address with all host bits set to zero (address and netmask). the last address is the address with all host bits set to one. in the binary rows, bright bits belong to the network, dim bits to the host, and highlighted bits are the ones a split borrows.</p>
       <p data-i="ip.p2">classful networks (class a, b, c) were retired by cidr in 1993, so there is no default mask here. no mask simply means a single host. a /31 is a valid two-host link (RFC 3021) and a /32 is one host. in ipv6 there is no broadcast, every address in the block is usable, and a /64 is the normal size for a lan.</p>
       <p data-i="ip.p3">cloud providers hold back addresses in every subnet: aws and azure reserve 5, google cloud reserves 4. the smallest subnet is /28 on aws and /29 on azure and google cloud. the vlsm planner and the calc tab use these numbers.</p>
-      <p data-i="ip.p4">everything you type is processed in your browser and not sent to me. your inputs live in the page link (after the #), so you can copy the link to share a result. visits to this page are counted with google analytics.</p>
+      <p data-i="ip.p4">your network. your business. this page uses no google analytics. typing leaves the address bar unchanged. copy link creates a link with your inputs, including subnet names. clear all resets every calculator tab. links already shared and clipboard contents stay intact.</p>
       <p data-i="ip.p5">inspired by the classic ipcalc by krischan jodies (jodies.de/ipcalc), rebuilt from the public rfcs with ipv6, vlsm and cloud rules added. results are for planning, double check before you change a production network. see also: <a href="/tools/dca/">dca calc</a>, <a href="/tools/be/">break even calc</a>.</p>
     </section>
   </main>
@@ -202,6 +203,6 @@
     <p>© 2026 <a href="/">adiew</a></p>
   </footer>
 
-  <script type="module" src="/tools/ip/ui.js"></script>
+  <script type="module" src="/tools/ip/ui.js?v=2"></script>
 </body>
 </html>

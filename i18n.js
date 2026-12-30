@@ -122,7 +122,9 @@
     'ip.p1': 'alamat dan netmask itu cuma angka. network address adalah alamat dengan semua bit host diatur ke nol (hasil operasi and antara alamat dan netmask). alamat terakhir adalah alamat dengan semua bit host diatur ke satu. di baris biner, bit terang milik network, bit redup milik host, dan bit yang disorot adalah bit yang dipinjam saat network dipecah.',
     'ip.p2': 'network classful (kelas a, b, c) sudah dipensiunkan cidr sejak 1993, jadi di sini nggak ada mask default. tanpa mask berarti satu host. /31 adalah link dua host yang valid (RFC 3021) dan /32 adalah satu host. di ipv6 nggak ada broadcast, semua alamat dalam blok bisa dipakai, dan /64 adalah ukuran normal untuk satu lan.',
     'ip.p3': 'penyedia cloud menahan sebagian alamat di setiap subnet: aws dan azure mencadangkan 5, google cloud mencadangkan 4. subnet terkecil adalah /28 di aws dan /29 di azure dan google cloud. planner vlsm dan tab hitung pakai angka ini.',
-    'ip.p4': 'semua yang lu ketik diproses di browser lu dan nggak dikirim ke gw. isian lu disimpan di link halaman (setelah tanda #), jadi lu bisa salin link-nya untuk berbagi hasil. kunjungan ke halaman ini dihitung pakai google analytics.',
+    'ip.privacy': 'semua dihitung di browser lu. kalau lu pakai [ salin link ], siapa pun yang dapat link-nya bisa baca isian tab ini.',
+    'ip.clear': '[ hapus semua ]',
+    'ip.p4': 'jaringan lu, urusan lu. halaman ini nggak pakai google analytics. alamat halaman tetap sama saat lu mengetik. salin link membuat tautan berisi isian lu, termasuk nama subnet. hapus semua mengosongkan seluruh tab kalkulator. isi clipboard dan link yang udah dibagikan tetap ada.',
     'ip.p5': 'terinspirasi dari ipcalc klasik buatan krischan jodies (jodies.de/ipcalc), dibangun ulang dari rfc publik dengan tambahan ipv6, vlsm, dan aturan cloud. hasilnya untuk perencanaan, jadi cek ulang sebelum mengubah network produksi. lihat juga: <a href="/tools/dca/">dca calc</a>, <a href="/tools/be/">break even calc</a>.'
   };
 

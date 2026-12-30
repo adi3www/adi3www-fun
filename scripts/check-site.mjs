@@ -149,7 +149,7 @@ t('language button: present on every page except home, label starts as "bahasa"'
   for (const p of pages) {
     const has = /data-lang-toggle/.test(p.html);
     assert.equal(has, p.lang, p.file + ' language button');
-    assert.equal(/src="\/i18n\.js"/.test(p.html), p.lang, p.file + ' i18n.js');
+    assert.equal(/src="\/i18n\.js(?:\?v=\d+)?"/.test(p.html), p.lang, p.file + ' i18n.js');
     if (has) {
       assert.match(p.html, /<span class="lang-label" lang="id">bahasa<\/span>/);
       // one row with the breadcrumb on the left and the button on the right, never inside the footer
@@ -185,12 +185,18 @@ t('script translations: templates, patterns and unknown text', () => {
   assert.equal(I18N.missing.length, before + 1);
 });
 
-t('google tag: no inline scripts (the CSP blocks them), init file loads before the tag', () => {
+t('no inline scripts, no analytics on IP calc, google tag loads in order elsewhere', () => {
   for (const p of pages) {
     const inline = [...p.html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*ld\+json)[^>]*>/g)];
     assert.equal(inline.length, 0, p.file + ' has an inline script');
   }
   for (const p of pages.filter((x) => x.indexed)) {
+    if (p.url === '/tools/ip/') {
+      assert.doesNotMatch(p.html, /gtag-init|googletagmanager|google-analytics|cloudflareinsights/i);
+      assert.match(p.html, /id="clear-all"/);
+      assert.match(p.html, /data-i="ip.privacy"/);
+      continue;
+    }
     const init = p.html.indexOf('src="/gtag-init.js"');
     const tag = p.html.indexOf('googletagmanager.com/gtm.js?id=GTM-');
     assert.ok(init > -1 && tag > init, p.file + ' google tag order');

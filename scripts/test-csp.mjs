@@ -56,6 +56,19 @@ for (const method of ['GET', 'HEAD']) {
     assert.ok(!headers.has('ETag') && !headers.has('Last-Modified'));
   }
 }
+// Only IP calc excludes analytics hosts, while retaining the Cloudflare challenge nonce.
+for (const path of ['/tools/ip/?v=2', '/tools/dca/', '/tools/be/']) {
+  const request = new Request('https://adi3www.fun' + path);
+  const next = () => new Response('', { headers: { 'Content-Type': 'text/html' } });
+  const csp = (await onRequest({ request, next })).headers.get('Content-Security-Policy');
+  assert.match(csp, /script-src 'nonce-[^']+' 'self'/);
+  if (path.startsWith('/tools/ip/')) {
+    assert.doesNotMatch(csp, /https?:|unsafe-inline|unsafe-eval/);
+    assert.ok(csp.includes("connect-src 'self';") && csp.includes("frame-ancestors 'none'"));
+  } else {
+    assert.match(csp, /googletagmanager/);
+  }
+}
 for (const response of [Response.redirect('https://adi3www.fun/'), new Response('body{}', { headers: { 'Content-Type': 'text/css' } })]) {
   assert.equal(await onRequest({ request: new Request('https://adi3www.fun/'), next: () => response }), response);
 }

@@ -19,7 +19,7 @@ minimalist old-web style personal site and browser-based utility collection. mon
 - [`/tools`](https://adi3www.fun/tools/) — small utilities by adiew
   - [`/tools/dca`](https://adi3www.fun/tools/dca/) — dca calc: buy more and see how far your average market cap drops
   - [`/tools/be`](https://adi3www.fun/tools/be/) — break even calc: see how much a coin needs to pump to get back to even
-  - [`/tools/ip`](https://adi3www.fun/tools/ip/) — ip calc: ipv4 & ipv6 subnet calculator with vlsm planner, cidr merge, range to cidr and cloud (aws, azure, gcp) reserved addresses. runs fully in the browser
+  - [`/tools/ip`](https://adi3www.fun/tools/ip/) — ip calc: ipv4 & ipv6 subnet calculator with vlsm planner, cidr merge, range to cidr and cloud (aws, azure, gcp) reserved addresses. calculations run in memory. only copy link builds a URL containing the active tab’s inputs. opening a shared link imports the fields and removes the fragment. clear all resets every tab without changing the clipboard or revoking previously shared links.
 
 ## links
 
@@ -39,7 +39,7 @@ plain html, css and vanilla javascript. no frameworks, no dependencies and no cu
 - **hosting:** cloudflare pages, deployed automatically from the `main` branch of this repo. no build command, the output directory is the repo root.
 - **security headers:** `_headers` sets a strict csp (`default-src 'none'`), hsts, `x-frame-options`, `referrer-policy`, `permissions-policy` and cache rules.
 - **cloudflare js detections:** `functions/_middleware.js` adds a fresh script nonce to the CSP response header for HTML so Cloudflare can tag its own injected script. HTML responses use `private, no-store`. keep the fallback headers aligned with `_headers`. add new page paths to `_routes.json` and exclude new assets under `/journal/` to save Workers requests.
-- **analytics:** google tag manager (`gtag-init.js` plus the tag in each page). the csp also allows the cloudflare web analytics beacon, which is not part of this code.
+- **analytics:** the IP calculator omits google tag manager and google analytics. its response policy allows local scripts and the cloudflare challenge nonce. other indexed pages keep `gtag-init.js` and the google tag.
 - **journal:** posts are markdown files in `content/journal/`. `scripts/build-journal.mjs` (plain node, no dependencies) turns them into pages and sitemap entries, and the generated files are committed.
 - **language:** english / bahasa indonesia switch in `i18n.js`, client side.
 - **social previews:** the `social-preview.png` images are made by hand and committed as they are, nothing generates them automatically.
