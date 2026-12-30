@@ -1,3 +1,4 @@
+import { retired } from './retired.mjs';
 // Run with: node scripts/test-csp.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,6 +9,20 @@ const config = JSON.parse(read('_routes.json'));
 const matches = (path) => (rule) => rule.endsWith('*') ? path.startsWith(rule.slice(0, -1)) : path === rule;
 const routed = (path) => config.include.some(matches(path)) && !config.exclude.some(matches(path));
 assert.equal(config.version, 1);
+for (const rule of retired) {
+  const path = rule.replace('*', 'example/');
+  assert.ok(routed(path));
+  for (const method of ['GET', 'HEAD']) {
+    const response = await onRequest({
+      request: new Request('https://adi3www.fun' + path + '?v=old', { method }),
+      next: () => assert.fail('retired routes cannot load cached assets')
+    });
+    assert.equal(response.status, 410);
+    assert.equal(response.headers.get('X-Robots-Tag'), 'noindex');
+    if (method === 'HEAD') assert.equal(response.body, null);
+    else assert.match(await response.text(), /this page has been removed/);
+  }
+}
 for (const [, url] of read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)) {
   assert.ok(routed(new URL(url).pathname), 'missing nonce route for ' + url);
 }

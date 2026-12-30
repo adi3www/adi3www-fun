@@ -1,5 +1,6 @@
 // One set of canonical HTML files drives the sitemap, the AI guide and Pages routes.
 import fs from 'node:fs';
+import { retired } from './retired.mjs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pageDate, validDate } from './page-dates.mjs';
@@ -116,7 +117,7 @@ function buildIndex() {
   pages.sort((a, b) => (rank.get(a.url) ?? Infinity) - (rank.get(b.url) ?? Infinity));
   for (const page of pages) page.date = pageDate(page.file, page.html);
 
-  const routes = { version: 1, include: [...all.map(page => page.url), '/404', '/csp-report'], exclude: [] };
+  const routes = { version: 1, include: [...all.map(page => page.url), '/404', '/csp-report', ...retired], exclude: [] };
   if (routes.include.length + routes.exclude.length > 100 || [...routes.include, ...routes.exclude].some((r) => r.length > 100)) {
     throw new Error('Pages routing limit reached. Group routes before deploying.');
   }

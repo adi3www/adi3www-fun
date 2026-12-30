@@ -29,7 +29,7 @@ const page = url => '<html lang="en"><head><title>Test</title><link href="https:
   url + '" rel="canonical"></head><body>Example</body></html>';
 try {
   run('git', ['init', '-q']);
-  for (const name of ['page-dates', 'site-index', 'verify-index']) {
+  for (const name of ['page-dates', 'site-index', 'retired', 'verify-index']) {
     write('scripts/' + name + '.mjs', fs.readFileSync(fileURLToPath(new URL('./' + name + '.mjs', import.meta.url))));
   }
   write('_headers', '/hidden/*\n  X-Robots-Tag: noindex');

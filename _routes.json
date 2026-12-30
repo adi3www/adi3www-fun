@@ -9,7 +9,11 @@
     "/tools/dca/",
     "/tools/ip/",
     "/404",
-    "/csp-report"
+    "/csp-report",
+    "/journal/*",
+    "/id/journal/*",
+    "/home-links.js",
+    "/i18n.js"
   ],
   "exclude": []
 }

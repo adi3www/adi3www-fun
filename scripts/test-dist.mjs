@@ -31,7 +31,7 @@ execFileSync(process.execPath, ['scripts/check-links.mjs'], { cwd: root });
 const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'links-'));
 try {
   fs.cpSync(root + 'dist', copy + '/dist', { recursive: true });
-  for (const script of ['check-links', 'site-index', 'page-dates']) {
+  for (const script of ['check-links', 'site-index', 'retired', 'page-dates']) {
     const name = '/scripts/' + script + '.mjs';
     fs.cpSync(root + name, copy + name);
   }

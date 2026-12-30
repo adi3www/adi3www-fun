@@ -1,3 +1,5 @@
+import { retired } from '../scripts/retired.mjs';
+
 // Pages Functions may not inherit _headers. Keep this fallback in sync via npm test.
 const defaults = {
   'Content-Security-Policy': "default-src 'none'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://*.googletagmanager.com; connect-src 'self' https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
@@ -10,6 +12,16 @@ const defaults = {
 
 export async function onRequest({ request, next }) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return next();
+
+  const url = new URL(request.url);
+  if (retired.some(rule => rule.endsWith('*') ? url.pathname.startsWith(rule.slice(0, -1)) : url.pathname === rule)) {
+    const body = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>page removed | adiew</title><link rel="stylesheet" href="/style.css">' +
+      '<body class="page-center"><main><h1>410</h1><p>this page has been removed.</p><a href="/">[ home ]</a></main></body></html>';
+    return new Response(request.method === 'HEAD' ? null : body, {
+      status: 410, headers: { ...defaults, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Content-Type': 'text/html; charset=utf-8' }
+    });
+  }
 
   // Don't revalidate a cached body whose injected script carries a previous nonce.
   const incoming = new Headers(request.headers);
@@ -27,7 +39,6 @@ export async function onRequest({ request, next }) {
   // Never grant it to arbitrary inline scripts in the HTML.
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
   // Keep analytics off the calculators and the privacy notice.
-  const url = new URL(request.url);
   const csp = /^\/(?:tools\/(?:ip|dca|be)|privacy)\/$/.test(url.pathname)
     ? "default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     : headers.get('Content-Security-Policy');
