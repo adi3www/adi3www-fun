@@ -1,4 +1,4 @@
-// Render both languages at build time. Indonesian copy has a single source in
+// Render both languages at build time. Visible Indonesian copy lives in
 // i18n.js and the author's Markdown. Only translate the explicit data-i slots.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +23,42 @@ function translated(key) {
 }
 const plain = key => translated(key).replace(/<[^>]+>/g, '').replaceAll('&amp;', '&');
 
-// Titles and descriptions reuse existing wording verbatim.
+// Keep calculator search metadata separate from the UI and social cards.
+// A single entry drives the title, description and WebApplication in each language.
+const calculatorSearch = new Map([
+  ['/tools/dca/', {
+    en: {
+      name: 'memecoin dca calculator', detail: 'average down by market cap',
+      description: 'calculate your new average entry market cap after buying more crypto. free memecoin dca calculator. no login. runs in your browser.'
+    },
+    id: {
+      name: 'kalkulator dca crypto', detail: 'hitung average down',
+      description: 'beli lagi di bawah? hitung rata-rata market cap entry lu setelah nambah modal. gratis, tanpa login, langsung di browser.'
+    }
+  }],
+  ['/tools/be/', {
+    en: {
+      name: 'crypto break even calculator', detail: 'loss recovery',
+      description: 'down 50%, 75% or 90%? calculate the percentage gain and multiplier needed to break even using market cap or loss percentage.'
+    },
+    id: {
+      name: 'kalkulator balik modal crypto', detail: 'break even',
+      description: 'lagi boncos 90%? hitung berapa persen dan berapa kali lipat koin lu harus naik supaya balik modal.'
+    }
+  }],
+  ['/tools/ip/', {
+    en: {
+      name: 'ip subnet calculator', detail: 'ipv4, ipv6, cidr & vlsm',
+      description: 'calculate subnet masks, network addresses and usable IP ranges. plan VLSM subnets, merge CIDR blocks and check AWS, Azure and GCP reserved addresses.'
+    },
+    id: {
+      name: 'kalkulator subnet ipv4 & ipv6', detail: 'cidr dan vlsm',
+      description: 'hitung subnet mask, network address, dan rentang ip. lengkap dengan perencanaan vlsm, penggabungan cidr, dan subnet cloud.'
+    }
+  }]
+]);
+
+// Reuse the existing text for translated social cards and other pages.
 const copy = new Map([
   ['/about/', ['about.bio', 'about.intro']],
   ['/tools/', ['tools.bio', 'tools.ip']],
@@ -83,6 +118,7 @@ function renderHead(head, body, base, lang, post) {
   const id = lang === 'id';
   const prefix = id ? '/id' : '';
   const url = origin + prefix + base;
+  const search = calculatorSearch.get(base)?.[lang];
   let heading, desc;
   if (id) {
     const [t, d] = copy.get(base) || [];
@@ -100,6 +136,13 @@ function renderHead(head, body, base, lang, post) {
       .replace(/<link rel="canonical" href="[^"]+">/, '<link rel="canonical" href="' + url + '">')
       .replace(/<meta (?:property|name)="([^"]+)" content="[^"]*">/g, (tag, name) =>
         Object.hasOwn(metadata, name) ? tag.replace(/content="[^"]*"/, () => 'content="' + esc(metadata[name]) + '"') : tag);
+  }
+
+  if (search) {
+    const title = search.name + ' – ' + search.detail + ' | adiew';
+    head = head.replace(/<title>.*?<\/title>/, () => '<title>' + esc(title) + '</title>')
+      .replace(/<meta name="description" content="[^"]*">/, () =>
+        '<meta name="description" content="' + esc(search.description) + '">');
   }
 
   return head.replace(jsonld, (_, json) => {
@@ -134,6 +177,11 @@ function renderHead(head, body, base, lang, post) {
       crumbs.itemListElement.at(-1).item = url;
       if (post) crumbs.itemListElement.at(-1).name = heading;
       if (base === '/about/') crumbs.itemListElement.at(-1).name = plain('nav.about');
+    }
+    if (search) {
+      main.name = search.name;
+      main.alternateName = body.match(/<h1>([^<]+)<\/h1>/)[1];
+      main.description = search.description;
     }
     return '<script type="application/ld+json">\n  ' +
       JSON.stringify(data, null, 2).replace(/\n/g, '\n  ').replace(/</g, '\\u003c') + '\n  </script>';

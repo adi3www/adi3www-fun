@@ -2,6 +2,11 @@
 import assert from 'node:assert/strict';
 import { discover, origin } from './site-index.mjs';
 
+const calculatorNames = {
+  dca: { en: 'memecoin dca calculator', id: 'kalkulator dca crypto' },
+  be: { en: 'crypto break even calculator', id: 'kalkulator balik modal crypto' },
+  ip: { en: 'ip subnet calculator', id: 'kalkulator subnet ipv4 & ipv6' }
+};
 const pages = new Map();
 for (const { url, html, indexed } of discover()) {
   // Keep auto-discovery open to other hand-written pages without a profile.
@@ -68,6 +73,17 @@ for (const [url, { graph, html }] of pages) {
   assert.equal(main.author['@type'], 'Person', url);
   assert.equal(main.author.name, person.name, url);
   assert.equal(main.author.url, profile, url);
+  const tool = url.match(/\/tools\/(dca|be|ip)\/$/)?.[1];
+  if (tool) {
+    assert.equal(main['@type'], 'WebApplication', url);
+    assert.equal(main.name, calculatorNames[tool][lang], url);
+    assert.equal(main.alternateName, html.match(/<h1>([^<]+)<\/h1>/)[1], url);
+    const title = html.match(/<title>([^<]+)<\/title>/)[1].replaceAll('&amp;', '&');
+    const desc = html.match(/<meta name="description" content="([^"]+)">/)[1].replaceAll('&amp;', '&');
+    assert.ok(title.startsWith(main.name + ' – ') && title.endsWith(' | adiew'), url);
+    assert.ok(title.length <= 70 && desc.length >= 50 && desc.length <= 160, url);
+    assert.equal(main.description, desc, url);
+  }
   if (article) {
     assert.equal(main.mainEntityOfPage, url);
     assert.ok(html.includes('property="article:author" content="' + profile + '"'));

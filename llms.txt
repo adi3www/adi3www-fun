@@ -25,9 +25,9 @@
 - [siapa itu adiew?](https://adi3www.fun/id/about/)
 - [journal](https://adi3www.fun/id/journal/)
 - [tools kecil buatan adiew](https://adi3www.fun/id/tools/)
-- [break even calc | lagi boncos? balik modal dulu.](https://adi3www.fun/id/tools/be/)
-- [dca calc | beli lagi. lihat avg lu turun.](https://adi3www.fun/id/tools/dca/)
-- [kalkulator subnet ipv4 & ipv6](https://adi3www.fun/id/tools/ip/)
+- [kalkulator balik modal crypto – break even](https://adi3www.fun/id/tools/be/)
+- [kalkulator dca crypto – hitung average down](https://adi3www.fun/id/tools/dca/)
+- [kalkulator subnet ipv4 & ipv6 – cidr dan vlsm](https://adi3www.fun/id/tools/ip/)
 
 ## Optional
 
