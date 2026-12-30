@@ -728,29 +728,8 @@ footer p a:hover {
     animation: none;
   }
 }
-/* Compact examples retain the terminal layout even on narrow screens. */
-.quick-tools {
-  display: grid;
-  margin: 2.2rem auto 0;
-  text-align: left;
-  width: min(100%, 25rem);
-  font-size: 0.9rem;
-}
-.quick-tools a {
-  display: grid;
-  grid-template-columns: 11ch 1fr auto;
-  align-items: center;
-  gap: 0.75em;
-  border-top: 1px dashed #777;
-  padding: 0.85em 0.4em;
-}
-.quick-tools small {
-  color: var(--fg);
-  font-size: 0.9em;
-}
-.quick-tools a:hover small { color: inherit; }
-.quick-tools a:last-child { border-bottom: 1px dashed #777; }
-.quick-tools a::after { content: "→"; }
+
+/* Calculator examples */
 .worked + .worked { margin-top: 1.6rem; }
 .worked .tab {
   color: var(--link);
@@ -761,8 +740,3 @@ footer p a:hover {
 .worked .tab:hover { color: var(--bg-deep); }
 .worked .note { color: var(--fg); margin: 0.7em 0 0; }
 .worked strong { color: var(--fg); font-weight: normal; }
-@media (max-width: 365px) {
-  .quick-tools a { grid-template-columns: 1fr auto; gap: 0; }
-  .quick-tools small { grid-column: 1; }
-  .quick-tools a::after { grid-column: 2; grid-row: 1 / 3; }
-}

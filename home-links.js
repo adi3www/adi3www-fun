@@ -12,6 +12,6 @@ window.addEventListener('pageshow', function () {
   });
   document.querySelectorAll('a[href^="/"]').forEach(function (a) {
     var path = a.pathname.replace(/^\/id\//, '/');
-    if (['/about/', '/journal/', '/tools/', '/tools/ip/', '/tools/dca/', '/tools/be/', '/privacy/'].includes(path)) a.setAttribute('href', prefix + path);
+    if (['/about/', '/journal/', '/tools/', '/privacy/'].includes(path)) a.setAttribute('href', prefix + path);
   });
 });

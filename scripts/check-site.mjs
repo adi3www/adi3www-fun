@@ -96,6 +96,10 @@ t('canonical, open graph and twitter tags are complete and agree', () => {
 t('home page no longer presents "unapologetic degen" as its identity', () => {
   const home = pages[0].html;
   assert.ok(!/unapologetic|degen/i.test(home), 'home still mentions it');
+  const main = home.match(/<main>([\s\S]*?)<\/main>/)[1];
+  assert.equal(strip(main), 'adiew unfiltered mind');
+  assert.doesNotMatch(main, /<a\b|<nav\b/);
+  assert.match(home, /<footer>[\s\S]*?href="\/tools\/"/);
   assert.match(home, /<title>adiew — unfiltered mind<\/title>/);
   assert.match(home, /<span class="t-text">unfiltered mind<\/span>/);
 });
