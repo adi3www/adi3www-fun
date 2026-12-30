@@ -1,35 +1,84 @@
-name: Update site indexes
+name: Site checks and index sync
+
 on:
   push:
+    branches: ['**']
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: main-site-index
+  group: site-checks-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  check:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.generated.outputs.changed }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Generate and validate public indexes
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Generate and validate the site
         run: npm run build
-      - name: Publish only changed generated files
+      - name: Run all site and calculator tests
+        run: npm test
+      - name: Check for generated changes on main
+        id: generated
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
-          git add -A -- sitemap.xml llms.txt _routes.json journal/ id/ about/index.html tools/index.html tools/*/index.html
-          if git diff --cached --quiet; then
+          changes=$(git status --porcelain)
+          if [[ -n "$changes" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
             echo "Site indexes are current."
+          fi
+
+  sync:
+    name: Sync generated files
+    needs: check
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request' &&
+      needs.check.outputs.changed == 'true'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - *node
+      - name: Regenerate from the tested commit
+        run: npm run build
+      - name: Commit only generated output
+        id: commit
+        run: |
+          git add -A -- sitemap.xml llms.txt _routes.json \
+            ':(glob)journal/**/index.html' ':(glob)id/**/index.html' \
+            about/index.html tools/index.html tools/*/index.html
+          if git diff --cached --quiet; then
+            echo "No generated files to sync."
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Refresh journal pages, sitemap, guide and routes'
-          git push origin HEAD:main
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+      - name: Push without overwriting newer commits
+        if: steps.commit.outputs.committed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -c credential.helper='!gh auth git-credential' push origin HEAD:main
