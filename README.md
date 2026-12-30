@@ -36,15 +36,17 @@ the links menu on every page. referral links are marked `ref` on the site.
 
 plain html, css and vanilla javascript. no frameworks, no third-party packages. the build generates static files and cloudflare pages bundles one middleware function. the calculators run entirely in the browser and their code makes no network requests. the only thing the site stores in the browser is the chosen language (`localStorage`, key `adi3www-lang`).
 
-- **hosting:** cloudflare pages, deploy from `main` with build command `npm run build`. keep the repo root as the output directory. the build runs once per deployment.
+- **hosting:** cloudflare pages, cloudflare pages deploys from `main` with the repo root as output. to require verification before every deployment, set the Pages build command to `npm run build`. GitHub Actions can update generated files on its own, but cannot stop a separate Pages build without that setting.
 - **security headers:** `_headers` sets a strict csp (`default-src 'none'`), hsts, `x-frame-options`, `referrer-policy`, `permissions-policy` and cache rules.
 - **cloudflare js detections:** `functions/_middleware.js` adds a fresh script nonce to the CSP response header for HTML so Cloudflare can tag its own injected script. HTML responses use `private, no-store`. keep the fallback headers aligned with `_headers`. the build regenerates the HTML routes in `_routes.json` and keeps its exclusions. exclude new assets under `/journal/` to save Workers requests.
 - **analytics:** the IP calculator omits google tag manager and google analytics. its response policy allows local scripts and the cloudflare challenge nonce. other indexed pages keep `gtag-init.js` and the google tag.
-- **journal:** posts are markdown files in `content/journal/`. `scripts/build-journal.mjs` (plain node, no dependencies) renders the pages. the committed output is a snapshot. deployment always rebuilds it from source when the build command is enabled.
+- **journal:** posts are markdown files in `content/journal/`. `scripts/build-journal.mjs` (plain node, no dependencies) renders the pages. GitHub Actions rebuilds from source after each push to `main` and commits updated output only if it changed.
 - **language:** english / bahasa indonesia switch in `i18n.js`, client side.
 - **social previews:** the `social-preview.png` images are made by hand and committed as they are, nothing generates them automatically.
 
 ## publishing and checks
+
+- push the source files to `main`. the **Update site indexes** workflow validates and syncs `sitemap.xml`, `llms.txt`, `_routes.json` and the generated journal pages. no extra tokens are required. check the Actions tab for errors and pull any generated commit before the next local edit.
 
 - use node 22 or newer and a full Git checkout. `npm run build` (also `npm run journal`) renders the journal, rebuilds [sitemap.xml](https://adi3www.fun/sitemap.xml), [llms.txt](https://adi3www.fun/llms.txt) and the HTML routes, then checks the output before deployment. no runtime requests or credentials are needed to generate these files.
 - add a public page such as `tools/new/index.html` or `id/about/index.html` with a title and a single self-referencing canonical URL on `https://adi3www.fun`. a standalone `name.html` uses `/name`. new pages use the HTML title in the guide unless a custom label is set in `scripts/site-index.mjs`. keep navigation and tool descriptions up to date separately.

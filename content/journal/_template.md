@@ -29,7 +29,7 @@ cara pakai:
 2. dua bahasa: tulis kedua bagian (=== en === dan === id ===). tombol bahasa akan menukar seluruh tulisan, termasuk judulnya (title_id).
    satu bahasa saja: hapus kedua baris === dan bagian bahasa lain, lalu tambahkan baris "lang: id" atau "lang: en" di atas. tulisan tetap tampil apa adanya.
 3. kalau mau cek lokal, jalankan npm run build lalu npm test.
-4. commit dan push file markdown. cloudflare pages menjalankan npm run build jika sudah diaktifkan.
+4. commit dan push file markdown. GitHub Actions memperbarui halaman, sitemap, dan llms.txt di main.
 catatan: apa pun yang di-commit jadi publik, termasuk draf. file yang namanya diawali _ tidak dibuat jadi halaman.
 tulisan tidak diterjemahkan otomatis: situs ini statis, jadi versi bahasa lainnya harus kamu tulis sendiri (atau kirim ke asisten untuk dibuatkan).
 -->

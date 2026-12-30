@@ -71,7 +71,7 @@ const labels = new Map([
   ['/tools/', ['All tools', 'The calculators run in the browser.']],
   ['/tools/dca/', ['DCA calculator', 'Estimate the new average entry market cap after buying more of a token.']],
   ['/tools/be/', ['Break-even calculator', 'Estimate the gain needed to break even from a loss percentage or market cap.']],
-  ['/tools/ip/', ['IP subnet calculator', 'Plan IPv4 and IPv6 subnets, merge CIDR blocks and check cloud reserved addresses.']],
+  ['/tools/ip/', ['IP subnet calculator', 'Plan IPv4 and IPv6 subnets, merge CIDR blocks and check cloud reserved addresses in the browser. Copy Link includes the active tab’s inputs.']],
   ['/journal/', ['Journal index', 'Personal notes, newest first.']]
 ]);
 
