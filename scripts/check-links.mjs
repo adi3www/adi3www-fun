@@ -79,7 +79,7 @@ if (!(expires > Date.now())) errors.add('security.txt is missing a future expira
 const hosts = new Set([
   'github.com', 'open.spotify.com', 'x.com', 'pump.fun', 'trade.padre.gg', 't.me',
   'www.cloudflare.com', 'www.googletagmanager.com', 'myadcenter.google.com',
-  'accounts.google.com', 'adssettings.google.com', 'policies.google.com', 'tools.google.com', 'support.google.com'
+  'accounts.google.com', 'adssettings.google.com', 'www.google.com', 'policies.google.com', 'tools.google.com', 'support.google.com'
 ]);
 async function probe(target, method) {
   let url = new URL(target);

@@ -48,6 +48,15 @@ for (const name of ['dca', 'be']) {
     element('loss').click();
     assert.match(element('out').innerHTML, /300\.00%/);
   }
+  if (name === 'dca') {
+    assert.match(element('out').innerHTML, /\$550/);
+    assert.match(element('out').innerHTML, /-\$250/);
+    assert.match(element('out').innerHTML, /\+45\.45%/);
+    element('amt').value = '0';
+    element('amt').input();
+    assert.match(element('out').innerHTML, /-\$250/);
+    assert.match(element('out').innerHTML, /\+100\.00%/);
+  }
   doc.langchange();
   assert.equal(element('avg').value, '200k');
   element('clear-all').click();

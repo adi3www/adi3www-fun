@@ -36,6 +36,28 @@ try {
     const name = '/scripts/' + script + '.mjs';
     fs.cpSync(root + name, copy + name);
   }
+  // No outbound traffic in tests. Exercise retries, blocked hosts and referral safety.
+  fs.writeFileSync(copy + '/mock.mjs', `
+    globalThis.fetch = async input => {
+      const url = new URL(input);
+      if (url.hostname === 'example.invalid' || url.pathname === '/u/adi3www') {
+        console.error('unexpected request');
+        process.exit(2);
+      }
+      if (url.hostname === 'x.com') return new Response(null, { status: 403 });
+      if (url.hostname === 'myadcenter.google.com') return Response.redirect('https://www.google.com/ads/preferences');
+      if (url.hostname === 'github.com' && url.pathname === '/adi3www') return new Response(null, { status: 410 });
+      return new Response(null, { status: 200 });
+    };
+  `);
+  fs.appendFileSync(copy + '/dist/index.html', '<a href="https://example.invalid/">unapproved</a>');
+  const mock = spawnSync(process.execPath, ['--import', './mock.mjs', 'scripts/check-links.mjs', '--external'],
+    { cwd: copy, encoding: 'utf8' });
+  assert.equal(mock.status, 1);
+  assert.match(mock.stderr, /::error::410 https:\/\/github\.com\/adi3www/);
+  assert.match(mock.stderr, /::warning::unverified https:\/\/x\.com/);
+  assert.match(mock.stderr, /unapproved destination example\.invalid/);
+  assert.match(mock.stdout, /200 https:\/\/myadcenter\.google\.com/);
   fs.appendFileSync(copy + '/dist/index.html', '<a href="/missing/">test</a><a href="/tools/ip/#missing">anchor</a>');
   fs.rmSync(copy + '/dist/tools/ip/core.js');
   const run = spawnSync(process.execPath, ['scripts/check-links.mjs'], { cwd: copy, encoding: 'utf8' });
