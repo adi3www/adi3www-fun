@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node scripts/test-ip-core.mjs && node scripts/check-site.mjs",
+    "test": "node scripts/test-ip-core.mjs && node scripts/check-site.mjs && node scripts/test-csp.mjs",
     "journal": "node scripts/build-journal.mjs"
   }
 }

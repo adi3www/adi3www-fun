@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "include": [
+    "/",
+    "/about/",
+    "/tools/",
+    "/tools/dca/",
+    "/tools/be/",
+    "/tools/ip/",
+    "/journal/*",
+    "/404"
+  ],
+  "exclude": ["/journal/journal.css", "/journal/social-preview.png"]
+}

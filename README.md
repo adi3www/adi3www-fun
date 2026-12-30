@@ -34,10 +34,11 @@ the links menu on every page. referral links are marked `ref` on the site.
 
 ## built with
 
-plain html, css and vanilla javascript. no frameworks, no dependencies and no build step on deploy: the site is served exactly as committed. the calculators run entirely in the browser and their code makes no network requests. the only thing the site stores in the browser is the chosen language (`localStorage`, key `adi3www-lang`).
+plain html, css and vanilla javascript. no frameworks, no dependencies and no custom build command. cloudflare pages serves the committed files and bundles one middleware function. the calculators run entirely in the browser and their code makes no network requests. the only thing the site stores in the browser is the chosen language (`localStorage`, key `adi3www-lang`).
 
 - **hosting:** cloudflare pages, deployed automatically from the `main` branch of this repo. no build command, the output directory is the repo root.
-- **security headers:** set in `_headers`: a strict csp (`default-src 'none'`), hsts, `x-frame-options`, `referrer-policy`, `permissions-policy` and cache rules.
+- **security headers:** `_headers` sets a strict csp (`default-src 'none'`), hsts, `x-frame-options`, `referrer-policy`, `permissions-policy` and cache rules.
+- **cloudflare js detections:** `functions/_middleware.js` adds a fresh script nonce to the CSP response header for HTML so Cloudflare can tag its own injected script. HTML responses use `private, no-store`. keep the fallback headers aligned with `_headers`. add new page paths to `_routes.json` and exclude new assets under `/journal/` to save Workers requests.
 - **analytics:** google tag manager (`gtag-init.js` plus the tag in each page). the csp also allows the cloudflare web analytics beacon, which is not part of this code.
 - **journal:** posts are markdown files in `content/journal/`. `scripts/build-journal.mjs` (plain node, no dependencies) turns them into pages and sitemap entries, and the generated files are committed.
 - **language:** english / bahasa indonesia switch in `i18n.js`, client side.
@@ -45,7 +46,7 @@ plain html, css and vanilla javascript. no frameworks, no dependencies and no bu
 
 ## development
 
-- `npm test` runs the ip calc unit tests and the site checks (links, metadata, sitemap, journal pages and llms.txt).
+- `npm test` runs the ip calc and CSP tests plus the site checks (links, metadata, sitemap, journal pages and llms.txt).
 - `npm run journal` rebuilds the journal pages, updates the sitemap and generates [llms.txt](https://adi3www.fun/llms.txt) from the same posts. edit the static links in `llmsTxt()` in `scripts/build-journal.mjs`. commit the generated files with your changes.
 
 ## disclaimer
