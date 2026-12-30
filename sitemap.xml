@@ -7,19 +7,19 @@
   </url>
   <url>
     <loc>https://adi3www.fun/about/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://adi3www.fun/tools/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://adi3www.fun/tools/dca/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://adi3www.fun/tools/be/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://adi3www.fun/tools/ip/</loc>
@@ -32,5 +32,33 @@
   <url>
     <loc>https://adi3www.fun/journal/first-post/</loc>
     <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://adi3www.fun/id/journal/first-post/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://adi3www.fun/id/about/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://adi3www.fun/id/journal/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://adi3www.fun/id/tools/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://adi3www.fun/id/tools/be/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://adi3www.fun/id/tools/dca/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://adi3www.fun/id/tools/ip/</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
 </urlset>

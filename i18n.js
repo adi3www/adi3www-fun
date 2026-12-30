@@ -1,37 +1,12 @@
 /*
- * language switcher (english / bahasa indonesia) for every page except the home page.
- *
- * - english is the default text and lives in the html, so crawlers read it without javascript.
- * - this file holds the indonesian text, swaps it in and out, and remembers the choice.
- * - nothing here changes the url. the choice is stored in localStorage ("adi3www-lang": "en" | "id").
- * - this script is loaded in <head> without defer on purpose: it sets <html lang> before the first paint and,
- *   when indonesian is stored, hides the body for a moment so there is no flash of english text.
- *
- * how to add or change a translation:
- *   static html   : give the element data-i="key" (or data-i-placeholder / data-i-aria-label) and add "key" to S below.
- *   script output : wrap the english string in I18N.t("english") and add it to D below (use {name} for values).
- *   core.js style messages built by concatenation are matched by the patterns in R.
- *   journal posts: data-text-id="indonesian text" swaps an element's text, data-post-lang="en|id" shows one version of a post.
- * I18N.missing lists every string that was asked for in indonesian but has no translation (handy in the console).
+ * The HTML URL selects the language. The build reads S for static text.
+ * D and R translate live calculator results. Add translations here only.
  */
 (function () {
   'use strict';
-
-  var STORE = 'adi3www-lang';
   var root = document.documentElement;
-  var lang = 'en';
+  var lang = root.lang === 'id' ? 'id' : 'en';
   var missing = [];
-  var saved = new WeakMap();
-
-  try {
-    if (localStorage.getItem(STORE) === 'id') lang = 'id';
-  } catch (e) {
-    /* storage can be blocked, english is the fallback */
-  }
-
-  root.lang = lang;
-  root.classList.add('i18n');
-  if (lang === 'id') root.classList.add('i18n-wait');
 
   // ---------------------------------------------------------------- static html text (key -> indonesian html)
   // voice: casual and understated. "gw" and "lu" only where a pronoun is needed, plain clean indonesian elsewhere.
@@ -353,117 +328,102 @@
     return vars ? out.replace(/\{(\w+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(vars, k) ? vars[k] : m; }) : out;
   }
 
-  // ---------------------------------------------------------------- swap the page text
-  function swap(el, attr, key) {
-    if (!key) return;
-    var o = saved.get(el);
-    if (!o) {
-      o = {};
-      saved.set(el, o);
-    }
-    var html = attr === '#html';
-    if (!(attr in o)) o[attr] = html ? el.innerHTML : el.getAttribute(attr);
-    var v = o[attr];
-    if (lang === 'id') {
-      if (Object.prototype.hasOwnProperty.call(S, key)) v = S[key];
-      else if (missing.indexOf(key) === -1) missing.push(key);
-    }
-    if (html) {
-      if (el.innerHTML !== v) el.innerHTML = v;
-    } else if (el.getAttribute(attr) !== v) {
-      el.setAttribute(attr, v);
-    }
+  window.I18N = { t: tr, lang: function () { return lang; }, missing: missing, dict: { S: S, D: D } };
+
+  function sizeText() {
+    document.querySelectorAll('.t .t-text').forEach(function (el) {
+      el.parentElement.style.setProperty('--n', String(el.textContent.length));
+    });
   }
 
-  function apply() {
-    var els = document.querySelectorAll('[data-i],[data-i-placeholder],[data-i-aria-label]');
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      swap(el, '#html', el.getAttribute('data-i'));
-      swap(el, 'placeholder', el.getAttribute('data-i-placeholder'));
-      swap(el, 'aria-label', el.getAttribute('data-i-aria-label'));
-    }
-
-    // texts with an indonesian alternative (journal titles, summaries) and posts written in both languages
-    var alts = document.querySelectorAll('[data-text-id]');
-    for (var a = 0; a < alts.length; a++) {
-      var el2 = alts[a];
-      var o2 = saved.get(el2);
-      if (!o2) {
-        o2 = {};
-        saved.set(el2, o2);
-      }
-      if (!('#text' in o2)) {
-        o2['#text'] = el2.textContent;
-        o2['#lang'] = el2.getAttribute('lang');
-      }
-      if (lang === 'id') {
-        el2.textContent = el2.getAttribute('data-text-id');
-        el2.setAttribute('lang', 'id');
-      } else {
-        el2.textContent = o2['#text'];
-        if (o2['#lang'] === null) el2.removeAttribute('lang');
-        else el2.setAttribute('lang', o2['#lang']);
-      }
-    }
-    var secs = document.querySelectorAll('[data-post-lang]');
-    for (var q = 0; q < secs.length; q++) secs[q].hidden = secs[q].getAttribute('data-post-lang') !== lang;
-
-    // the typewriter animation counts characters, so give it the length of the active text
-    var ts = document.querySelectorAll('.t');
-    for (var j = 0; j < ts.length; j++) {
-      var text = ts[j].querySelector('.t-text');
-      if (!text) continue;
-      if (lang === 'id') ts[j].style.setProperty('--n', String(text.textContent.length));
-      else ts[j].style.removeProperty('--n');
-    }
-
-    // the button always names the language you can switch to
-    var btns = document.querySelectorAll('[data-lang-toggle]');
-    for (var k = 0; k < btns.length; k++) {
-      var label = btns[k].querySelector('.lang-label');
-      if (label) {
-        label.textContent = lang === 'id' ? 'english' : 'bahasa';
-        label.lang = lang === 'id' ? 'en' : 'id';
-      }
-      btns[k].setAttribute('aria-label', lang === 'id' ? 'switch to english' : 'ganti ke bahasa indonesia');
-    }
-  }
-
-  function setLang(next) {
-    lang = next === 'id' ? 'id' : 'en';
-    try {
-      localStorage.setItem(STORE, lang);
-    } catch (e) {
-      /* the choice just will not persist */
-    }
-    root.lang = lang;
-    apply();
-    document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
+  // Only the explicit language choice is remembered for the home menu.
+  // Direct links always take precedence over a stored preference.
+  function remember(choice) {
+    try { localStorage.setItem('adi3www-lang', choice); } catch (_) {}
   }
 
   function init() {
-    try {
-      apply();
-      var btns = document.querySelectorAll('[data-lang-toggle]');
-      for (var i = 0; i < btns.length; i++) {
-        btns[i].addEventListener('click', function () {
-          setLang(lang === 'id' ? 'en' : 'id');
-        });
-      }
-    } finally {
-      root.classList.remove('i18n-wait');
+    sizeText();
+    var link = document.querySelector('[data-lang-toggle]');
+    if (!link) return;
+    if (!document.querySelector('main input')) {
+      link.addEventListener('click', function () { remember(link.hreflang); });
+      return;
     }
+
+    // Keep the real form nodes, results and active tab in this document. Read only
+    // the public counterpart on a deliberate switch. No input is serialized.
+    var pages = new Map();
+    var here = location.pathname;
+    var other = link.pathname;
+    var busy = false;
+    var staticNodes = '[data-i], [data-i-aria-label], [data-i-placeholder], [data-lang-toggle], ' +
+      'head title, head link[rel="canonical"], head meta[name="description"], head meta[property^="og:"], ' +
+      'head meta[name^="twitter:"], head script[type="application/ld+json"]';
+
+    function snapshot(doc) {
+      var nodes = Array.from(doc.querySelectorAll(staticNodes));
+      return { lang: doc.documentElement.lang, nodes: nodes.map(function (n) { return n.cloneNode(!n.matches('input,textarea,select')); }) };
+    }
+
+    function apply(page) {
+      var targets = document.querySelectorAll(staticNodes);
+      if (targets.length !== page.nodes.length || page.nodes.some(function (n, i) {
+        return n.tagName !== targets[i].tagName || n.dataset.i !== targets[i].dataset.i;
+      })) throw new Error('The alternate page has a different layout');
+      lang = root.lang = page.lang;
+      targets.forEach(function (n, i) {
+        var source = page.nodes[i];
+        if (n.matches('[data-i],[data-lang-toggle]')) {
+          n.replaceChildren.apply(n, Array.from(source.cloneNode(true).childNodes));
+        } else if (n.matches('title,script')) n.textContent = source.textContent;
+        ['href', 'content', 'placeholder', 'aria-label', 'hreflang'].forEach(function (attr) {
+          if (source.hasAttribute(attr)) n.setAttribute(attr, source.getAttribute(attr));
+        });
+      });
+      document.querySelectorAll('a[href^="/"]:not([data-lang-toggle])').forEach(function (a) {
+        if (/^\/(?:id\/)?(?:about|tools|journal)\//.test(a.pathname)) {
+          a.pathname = (lang === 'id' ? '/id' : '') + a.pathname.replace(/^\/id\//, '/');
+        }
+      });
+      sizeText();
+      document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
+    }
+
+    pages.set(here, snapshot(document));
+    link.addEventListener('click', async function (event) {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+          link.origin !== location.origin || !window.fetch || !history.pushState) return;
+      event.preventDefault();
+      if (busy) return;
+      busy = true;
+      var target = link.pathname;
+      var from = location.pathname;
+      try {
+        if (!pages.has(target)) {
+          var response = await fetch(target, { mode: 'same-origin', referrerPolicy: 'no-referrer', redirect: 'error' });
+          if (!response.ok) throw new Error('Page unavailable');
+          var doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+          if (doc.documentElement.lang !== link.hreflang ||
+              doc.querySelector('[data-lang-toggle]').getAttribute('href') !== from) throw new Error('Unexpected page');
+          pages.set(target, snapshot(doc));
+        }
+        if (location.pathname !== from) return;
+        apply(pages.get(target));
+        history.pushState(null, '', target);
+        remember(lang);
+      } catch (error) {
+        // A failed request must not discard an in-progress calculation.
+        console.warn('Could not switch language', error);
+      } finally { busy = false; }
+    });
+    window.addEventListener('popstate', function () {
+      var path = location.pathname;
+      if ((path === here || path === other) && pages.has(path) && pages.get(path).lang !== lang) {
+        apply(pages.get(path));
+        remember(lang);
+      }
+    });
   }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-
-  window.I18N = {
-    t: tr,
-    lang: function () { return lang; },
-    set: setLang,
-    missing: missing,
-    dict: { S: S, D: D }
-  };
+  document.addEventListener('DOMContentLoaded', init);
 })();

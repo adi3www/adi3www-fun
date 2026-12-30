@@ -510,9 +510,10 @@ footer {
   min-width: 0;
 }
 
-/* language button: styled like the breadcrumb, only shown when /i18n.js is running */
+/* Language links also work with JavaScript disabled. */
 .lang-btn {
-  display: none;
+  text-decoration: none;
+  display: inline-block;
   flex-shrink: 0;
   margin: 0;
   padding: 0.05em 0.2em;
@@ -530,15 +531,6 @@ footer {
 .lang-btn:hover {
   background: var(--fg);
   color: var(--bg-deep);
-}
-
-html.i18n .lang-btn {
-  display: inline-block;
-}
-
-/* while a stored language is being applied, the page stays hidden so there is no flash of english */
-html.i18n-wait body {
-  visibility: hidden;
 }
 
 /* footer dropup menus (details/summary: no javascript, one open at a time via the name attribute) */

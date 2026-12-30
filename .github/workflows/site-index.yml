@@ -24,7 +24,7 @@ jobs:
         run: npm run build
       - name: Publish only changed generated files
         run: |
-          git add -A -- sitemap.xml llms.txt _routes.json journal/
+          git add -A -- sitemap.xml llms.txt _routes.json journal/ id/ about/index.html tools/index.html tools/*/index.html
           if git diff --cached --quiet; then
             echo "Site indexes are current."
             exit 0

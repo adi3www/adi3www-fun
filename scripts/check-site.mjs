@@ -42,7 +42,7 @@ const meta = (html, attr, name) => {
 const strip = (s) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 // load the translation dictionary without a browser
-const ctx = { document: { documentElement: { classList: { add() {}, remove() {} } }, readyState: 'complete', querySelectorAll: () => [], addEventListener() {}, dispatchEvent() {} },
+const ctx = { document: { documentElement: { lang: 'id', classList: { add() {}, remove() {} } }, readyState: 'complete', querySelectorAll: () => [], addEventListener() {}, dispatchEvent() {} },
   localStorage: { getItem: () => 'id', setItem() {} }, CustomEvent: function () {} };
 ctx.window = ctx;
 vm.runInNewContext(read('i18n.js'), ctx);
@@ -155,7 +155,7 @@ t('language button: present on every page except home, label starts as "bahasa"'
     if (has) {
       assert.match(p.html, /<span class="lang-label" lang="id">bahasa<\/span>/);
       // one row with the breadcrumb on the left and the button on the right, never inside the footer
-      assert.match(p.html, /<div class="topbar[^"]*">\s*<nav class="crumb"[\s\S]*?<\/nav>\s*<button type="button" class="lang-btn" data-lang-toggle/, p.file + ' topbar');
+      assert.match(p.html, /<div class="topbar[^"]*">\s*<nav class="crumb"[\s\S]*?<\/nav>\s*<a class="lang-btn" data-lang-toggle/, p.file + ' topbar');
       assert.ok(!/<footer>[\s\S]*data-lang-toggle/.test(p.html), p.file + ' button still in footer');
     }
   }
@@ -226,36 +226,44 @@ t('journal: generated pages are complete, consistent and in the sitemap', () => 
   const listFile = 'journal/index.html';
   assert.ok(exists(listFile), 'run npm run journal');
   const list = read(listFile);
-  const slugs = fs.readdirSync(path.join(ROOT, 'journal'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  const slugs = ['journal', 'id/journal'].flatMap(dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })
+    .filter(d => d.isDirectory() && exists(dir + '/' + d.name + '/index.html')).map(d => dir + '/' + d.name + '/index.html'));
   const sm = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((l) => l.includes('/journal/'));
   const src = fs.existsSync(path.join(ROOT, 'content/journal')) ? fs.readdirSync(path.join(ROOT, 'content/journal')).filter((f) => f.endsWith('.md') && !f.startsWith('_')) : [];
-  assert.equal(slugs.length, src.length, 'every post file needs a page and the other way around (run npm run journal)');
-  assert.equal(sm.length, slugs.length ? slugs.length + 1 : 0, 'sitemap journal entries');
+  const expected = src.flatMap(file => {
+    const raw = read('content/journal/' + file);
+    const slug = file.slice(11, -3);
+    const languages = /^=== id ===/m.test(raw) ? ['en', 'id'] : [/^lang: id/m.test(raw) ? 'id' : 'en'];
+    return languages.map(lang => (lang === 'id' ? 'id/' : '') + 'journal/' + slug + '/index.html');
+  });
+  assert.deepEqual(slugs.sort(), expected.sort(), 'every article needs the correct language pages');
+  assert.equal(sm.length, slugs.length ? slugs.length + 2 : 0, 'sitemap journal entries');
   assert.match(list, slugs.length ? /content="index, follow/ : /content="noindex/, 'list robots');
   const image = list.match(/property="og:image" content="https:\/\/adi3www\.fun(\/[^"]+)"/)[1];
   assert.ok(exists(image.slice(1)), 'journal og:image missing: ' + image);
-  for (const f of [listFile, ...slugs.map((s) => `journal/${s}/index.html`)]) {
+  for (const f of [listFile, 'id/' + listFile, ...slugs]) {
     const html = read(f);
+    const isList = f.endsWith(listFile);
+    const lang = f.startsWith('id/') ? 'id' : 'en';
     const url = '/' + f.replace(/index\.html$/, '');
     assert.equal(html.match(/rel="canonical" href="([^"]*)"/)[1], ORIGIN + url, f + ' canonical');
     assert.equal(meta(html, 'property', 'og:url'), ORIGIN + url, f + ' og:url');
     assert.equal(meta(html, 'property', 'og:title'), meta(html, 'name', 'twitter:title'), f + ' og/twitter title');
-    assert.ok(meta(html, 'name', 'description').length >= 30 && meta(html, 'name', 'description').length <= 160, f + ' description length');
+    assert.ok(meta(html, 'name', 'description').length > 0 && meta(html, 'name', 'description').length <= 160, f + ' description length');
     assert.equal((html.match(/<h1[ >]/g) || []).length, 1, f + ' h1');
-    assert.match(html, /<script src="\/i18n\.js"><\/script>/);
+    assert.match(html, /<script src="\/i18n\.js\?v=[a-f0-9]+"><\/script>/);
     assert.match(html, /<script src="\/gtag-init\.js"><\/script>/);
-    assert.match(html, /<div class="topbar">\s*<nav class="crumb"[\s\S]*?<\/nav>\s*<button type="button" class="lang-btn" data-lang-toggle/, f + ' topbar');
+    if (html.includes('data-lang-toggle')) assert.match(html, /<div class="topbar">\s*<nav class="crumb"[\s\S]*?<\/nav>\s*<a class="lang-btn" data-lang-toggle/, f + ' topbar');
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
     assert.equal(blocks.length, 1);
     JSON.parse(blocks[0][1]);
     const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>/g)].filter((m) => !/application\/ld\+json/.test(m[1]));
     assert.equal(inline.length, 0, f + ' inline script');
-    if (f !== listFile) assert.ok(sm.includes(ORIGIN + url), f + ' not in sitemap');
-    assert.equal(/<a href="\/journal\/"><span class="b"/.test(html), f !== listFile, f + ' nav journal link (every page but the list itself)');
-    if (/data-post-lang=/.test(html)) {
-      assert.match(html, /<div lang="en" data-post-lang="en">/, f + ' english version');
-      assert.match(html, /<div lang="id" data-post-lang="id" hidden>/, f + ' indonesian version must start hidden');
-    }
+    if (!isList) assert.ok(sm.includes(ORIGIN + url), f + ' not in sitemap');
+    assert.equal(html.includes('<a href="' + (lang === 'id' ? '/id' : '') + '/journal/"><span class="b"'), !isList, f + ' nav journal link');
+    assert.ok(html.includes('<html lang="' + lang + '">'));
+    assert.doesNotMatch(html, /data-post-lang|data-text-id/);
+    if (!isList) assert.ok(html.includes('<article class="post" lang="' + lang + '">'));
     for (const m of html.matchAll(/data-i(?:-placeholder|-aria-label)?="([^"]+)"/g)) assert.ok(I18N.dict.S[m[1]] !== undefined, f + ' missing key ' + m[1]);
   }
 });

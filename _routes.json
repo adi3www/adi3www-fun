@@ -3,11 +3,17 @@
   "include": [
     "/",
     "/about/",
+    "/id/about/",
+    "/id/tools/",
+    "/id/tools/be/",
+    "/id/tools/dca/",
+    "/id/tools/ip/",
     "/tools/",
     "/tools/be/",
     "/tools/dca/",
     "/tools/ip/",
     "/journal/*",
+    "/id/journal/*",
     "/404"
   ],
   "exclude": [

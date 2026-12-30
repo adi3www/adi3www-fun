@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { latest, sourceDate, validDate } from './page-dates.mjs';
 import { buildIndex, origin as ORIGIN } from './site-index.mjs';
 
+import { buildStaticPages, cleanTranslations, renderLocale, writePage } from './locales.mjs';
+
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const SRC = path.join(ROOT, 'content', 'journal');
 const OUT = path.join(ROOT, 'journal');
@@ -104,6 +106,7 @@ function readPosts() {
       post.desc = describe(meta.summary, text.en);
       post.html = markdown(text.en);
       post.htmlId = markdown(text.id);
+      post.descId = post.summaryId;
     }
     posts.push(post);
   }
@@ -205,20 +208,14 @@ ${nav(withJournal)}
 const crumbList = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: ORIGIN + item })) });
 const person = { '@type': 'Person', name: 'adiew', url: ORIGIN + '/' };
 
-// lang attributes for an element holding post text: bilingual posts start in english and may carry an indonesian alternative
-function langAttrs(p, idText) {
-  if (!p.bilingual) return p.lang ? ` lang="${p.lang}"` : '';
-  return ' lang="en"' + (idText ? ` data-text-id="${esc(idText)}"` : '');
-}
-
 function listPage(posts) {
   const cards = posts.length
-    ? posts.map((p) => `      <a class="entry" href="/journal/${p.slug}/"${p.lang && !p.bilingual ? ` hreflang="${p.lang}"` : ''}>
+    ? posts.map((p) => `      <a class="entry" href="${p.path}"${!p.bilingual ? ` hreflang="${p.lang}"` : ''}>
         <div class="entry-top">
-          <span class="entry-title"${langAttrs(p, p.titleId)}>${esc(p.title)}</span>
+          <span class="entry-title" lang="${p.lang}">${esc(p.title)}</span>
           <time class="entry-date" datetime="${p.date}">${p.date}</time>
         </div>
-        <p class="entry-ex"${langAttrs(p, p.summaryId)}>${esc(p.summary)}</p>
+        <p class="entry-ex" lang="${p.lang}">${esc(p.summary)}</p>
       </a>`).join('\n\n')
     : '      <p class="hint" data-i="journal.empty">nothing here yet.</p>';
   const main = `
@@ -240,7 +237,7 @@ ${cards}
     ogType: 'website', robots: posts.length ? 'index, follow, max-image-preview:large' : 'noindex, follow',
     jsonld: { '@context': 'https://schema.org', '@graph': [
       { '@type': 'Blog', name: 'journal', description: 'rare, personal notes from adiew.', url: ORIGIN + '/journal/', author: person,
-        blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${ORIGIN}/journal/${p.slug}/`, datePublished: p.date, dateModified: p.modified })) },
+        blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: ORIGIN + p.path, datePublished: p.date, dateModified: p.modified })) },
       crumbList([['adiew', '/'], ['journal', '/journal/']])] },
     crumb: '<a href="/">adiew</a> / journal', main });
 }
@@ -250,60 +247,70 @@ function postPage(p, newer, older) {
     <hr>
 
     <div class="post-nav">
-      <a href="/journal/" data-i="journal.back">[ back to journal ]</a>${newer ? `\n      <a href="/journal/${newer.slug}/" data-i="journal.newer">[ newer ]</a>` : ''}${older ? `\n      <a href="/journal/${older.slug}/" data-i="journal.older">[ older ]</a>` : ''}
+      <a href="/journal/" data-i="journal.back">[ back to journal ]</a>${newer ? `\n      <a href="${newer.path}" data-i="journal.newer">[ newer ]</a>` : ''}${older ? `\n      <a href="${older.path}" data-i="journal.older">[ older ]</a>` : ''}
     </div>`;
   const main = `
     <div class="head post-head">
-      <h1${langAttrs(p, p.titleId)}>${esc(p.title)}</h1>
+      <h1 lang="${p.lang}">${esc(p.title)}</h1>
       <p class="post-date"><time datetime="${p.date}">${p.date}</time></p>
     </div>
 
     <hr>
 
-${p.bilingual
-    ? `    <article class="post">
-      <div lang="en" data-post-lang="en">
+    <article class="post" lang="${p.lang}">
       ${p.html}
-      </div>
-      <div lang="id" data-post-lang="id" hidden>
-      ${p.htmlId}
-      </div>
-    </article>`
-    : `    <article class="post"${p.lang ? ` lang="${p.lang}"` : ''}>
-      ${p.html}
-    </article>`}
+    </article>
 ${nav}`;
-  const posting = { '@type': 'BlogPosting', headline: p.title, description: p.desc, url: `${ORIGIN}/journal/${p.slug}/`, datePublished: p.date, dateModified: p.modified,
+  const posting = { '@type': 'BlogPosting', headline: p.title, description: p.desc, url: ORIGIN + p.path, datePublished: p.date, dateModified: p.modified,
     author: person, image: ORIGIN + IMAGE, mainEntityOfPage: `${ORIGIN}/journal/${p.slug}/` };
-  if (p.bilingual) posting.inLanguage = ['en', 'id'];
-  else if (p.lang) posting.inLanguage = p.lang;
+  posting.inLanguage = p.lang;
   return shell({
     withJournal: true,
     title: `${cut(p.title, 52)} | adiew`, desc: p.desc, url: `/journal/${p.slug}/`, ogTitle: cut(p.title, 70), ogDesc: p.desc, ogType: 'article', robots: 'index, follow, max-image-preview:large',
     extraMeta: `\n  <meta property="article:published_time" content="${p.date}">\n  <meta property="article:modified_time" content="${p.modified}">\n  <meta property="article:author" content="${ORIGIN}/">`,
     jsonld: { '@context': 'https://schema.org', '@graph': [posting, crumbList([['adiew', '/'], ['journal', '/journal/'], [p.title, `/journal/${p.slug}/`]])] },
-    crumb: `<a href="/">adiew</a> / <a href="/journal/">journal</a> / <span class="crumb-cur"${p.bilingual && p.titleId ? ` data-text-id="${esc(p.titleId)}"` : ''}>${esc(p.title)}</span>`, main });
+    crumb: `<a href="/">adiew</a> / <a href="/journal/">journal</a> / <span class="crumb-cur">${esc(p.title)}</span>`, main });
 }
 
-// ---- write
 const posts = readPosts();
-fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(path.join(OUT, 'index.html'), listPage(posts));
-posts.forEach((p, i) => {
-  const dir = path.join(OUT, p.slug);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'index.html'), postPage(p, posts[i - 1], posts[i + 1]));
-});
+buildStaticPages();
+
+// Render a single language into each document. A monolingual post keeps
+// one URL and can be reached from either list in its original language.
+function localizedPost(post, requested) {
+  const lang = post.bilingual ? requested : post.lang || 'en';
+  const path = (lang === 'id' ? '/id' : '') + '/journal/' + post.slug + '/';
+  if (lang === 'id' && post.bilingual) {
+    return { ...post, lang, path, title: post.titleId || post.title, html: post.htmlId,
+      desc: post.descId, summary: post.summaryId };
+  }
+  return { ...post, lang, path, desc: lang === 'id' ? post.summary : post.desc };
+}
+
+const published = [];
+for (const lang of ['en', 'id']) {
+  const localized = posts.map(p => localizedPost(p, lang));
+  const listPath = lang === 'id' ? '/id/journal/' : '/journal/';
+  writePage(listPath, renderLocale(listPage(localized), '/journal/', lang, posts.length > 0));
+  localized.forEach((p, i) => {
+    if (p.lang !== lang) return;
+    const html = postPage(p, localized[i - 1], localized[i + 1]);
+    writePage(p.path, renderLocale(html, '/journal/' + p.slug + '/', lang, p.bilingual, p));
+    published.push(p);
+  });
+}
+cleanTranslations();
+
 // remove generated pages whose source file is gone (only folders carrying the generated marker)
 for (const d of fs.readdirSync(OUT, { withFileTypes: true })) {
   const f = path.join(OUT, d.name, 'index.html');
-  if (d.isDirectory() && !posts.some((p) => p.slug === d.name) && fs.existsSync(f) && fs.readFileSync(f, 'utf8').includes(MARK)) {
+  if (d.isDirectory() && !published.some((p) => p.lang === 'en' && p.slug === d.name) && fs.existsSync(f) && fs.readFileSync(f, 'utf8').includes(MARK)) {
     fs.unlinkSync(f);
     if (!fs.readdirSync(path.dirname(f)).length) fs.rmdirSync(path.dirname(f));
   }
 }
 
-buildIndex(posts);
+buildIndex(published);
 
 console.log(posts.length ? `journal: ${posts.length} post(s) built` : 'journal: no posts yet (the list page is noindex and not in the sitemap)');
-posts.forEach((p) => console.log(`  /journal/${p.slug}/  ${p.date}${p.bilingual ? '  [en + id]' : p.lang ? '  [' + p.lang + ']' : ''}`));
+published.forEach(p => console.log(`  ${p.path}  ${p.date}  [${p.lang}]`));

@@ -57,12 +57,12 @@ for (const method of ['GET', 'HEAD']) {
   }
 }
 // Only IP calc excludes analytics hosts, while retaining the Cloudflare challenge nonce.
-for (const path of ['/tools/ip/?v=2', '/tools/dca/', '/tools/be/']) {
+for (const path of ['/tools/ip/?v=2', '/id/tools/ip/', '/tools/dca/', '/id/tools/dca/', '/tools/be/', '/id/tools/be/']) {
   const request = new Request('https://adi3www.fun' + path);
   const next = () => new Response('', { headers: { 'Content-Type': 'text/html' } });
   const csp = (await onRequest({ request, next })).headers.get('Content-Security-Policy');
   assert.match(csp, /script-src 'nonce-[^']+' 'self'/);
-  if (path.startsWith('/tools/ip/')) {
+  if (path.includes('/tools/ip/')) {
     assert.doesNotMatch(csp, /https?:|unsafe-inline|unsafe-eval/);
     assert.ok(csp.includes("connect-src 'self';") && csp.includes("frame-ancestors 'none'"));
   } else {
