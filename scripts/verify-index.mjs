@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { discover, origin } from './site-index.mjs';
+import { discover, origin, sitemapHeader } from './site-index.mjs';
 import { validDate } from './page-dates.mjs';
 
 const read = (name) => fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8');
@@ -10,10 +10,9 @@ export function verifyIndex() {
   const pages = discover().filter((page) => page.indexed);
   const expected = pages.map((page) => origin + page.url).sort();
   const xml = read('sitemap.xml');
-  const header = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
   const footer = '</urlset>\n';
-  assert.ok(xml.startsWith(header) && xml.endsWith(footer), 'invalid sitemap envelope');
-  const body = xml.slice(header.length, -footer.length);
+  assert.ok(xml.startsWith(sitemapHeader) && xml.endsWith(footer), 'invalid sitemap envelope');
+  const body = xml.slice(sitemapHeader.length, -footer.length);
   const entries = [...body.matchAll(/  <url>\n    <loc>([^<>&\s]+)<\/loc>\n(?:    <lastmod>([^<]+)<\/lastmod>\n)?  <\/url>\n/g)];
   assert.equal(entries.map((m) => m[0]).join(''), body, 'unexpected or broken XML');
   assert.deepEqual(entries.map((m) => m[1]).sort(), expected, 'sitemap does not match public pages');
