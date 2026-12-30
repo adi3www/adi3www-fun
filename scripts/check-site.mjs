@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { verifyIndex } from './verify-index.mjs';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const ORIGIN = 'https://adi3www.fun';
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
@@ -218,20 +220,7 @@ t('internal links and assets resolve to files', () => {
   }
 });
 
-t('sitemap and robots.txt match the pages', () => {
-  const sm = read('sitemap.xml');
-  const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(locs.filter((l) => !l.startsWith(ORIGIN + '/journal/')), pages.filter((p) => p.indexed).map((p) => ORIGIN + p.url));
-  assert.match(read('robots.txt'), /Sitemap: https:\/\/adi3www\.fun\/sitemap\.xml/);
-});
-
-t('llms.txt lists every sitemap page once, including published journal posts', () => {
-  const guide = read('llms.txt');
-  assert.match(guide, /^# adiew — unfiltered mind\n\n> /);
-  const links = [...guide.matchAll(/^- \[.+\]\((https:\/\/[^)]+)\)/gm)].map((m) => m[1]);
-  const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(links.filter((url) => url.startsWith(ORIGIN + '/')).sort(), locs.sort(), 'run npm run journal');
-});
+t('sitemap, guide, dates and canonical pages match', verifyIndex);
 
 t('journal: generated pages are complete, consistent and in the sitemap', () => {
   const listFile = 'journal/index.html';

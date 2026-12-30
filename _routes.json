@@ -4,11 +4,14 @@
     "/",
     "/about/",
     "/tools/",
-    "/tools/dca/",
     "/tools/be/",
+    "/tools/dca/",
     "/tools/ip/",
     "/journal/*",
     "/404"
   ],
-  "exclude": ["/journal/journal.css", "/journal/social-preview.png"]
+  "exclude": [
+    "/journal/journal.css",
+    "/journal/social-preview.png"
+  ]
 }

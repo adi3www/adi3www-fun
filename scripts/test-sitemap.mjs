@@ -1,0 +1,82 @@
+// A disposable site with dated commits exercises the same generator Pages runs.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'adiew sitemap '));
+const read = (name) => fs.readFileSync(path.join(tmp, name), 'utf8');
+const write = (file, text) => {
+  fs.mkdirSync(path.dirname(path.join(tmp, file)), { recursive: true });
+  fs.writeFileSync(path.join(tmp, file), text);
+};
+const run = (exe, args, env = {}) => execFileSync(exe, args, {
+  cwd: tmp, stdio: 'pipe', env: { ...process.env, ...env }
+});
+const commit = (date) => {
+  run('git', ['add', '.']);
+  run('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false',
+    'commit', '-qm', 'fixture'], { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date });
+};
+const build = () => {
+  run(process.execPath, ['scripts/build-journal.mjs']);
+  run(process.execPath, ['scripts/verify-index.mjs']);
+  return read('sitemap.xml');
+};
+const article = 'content/journal/2024-01-02-example.md';
+const page = (url) => '<head><title>Test</title><link href="https://adi3www.fun' + url + '" rel="canonical"></head>';
+try {
+  run('git', ['init', '-q']);
+  for (const name of ['page-dates', 'site-index', 'build-journal', 'verify-index']) {
+    write('scripts/' + name + '.mjs', fs.readFileSync(fileURLToPath(new URL('./' + name + '.mjs', import.meta.url))));
+  }
+  write('_routes.json', '{"version":1,"include":["/*"],"exclude":[]}');
+  write('_headers', '/hidden/*\n  X-Robots-Tag: noindex');
+  write('robots.txt', 'Sitemap: https://adi3www.fun/sitemap.xml\n');
+  write('index.html', page('/') + '<main>Hello</main>');
+  write('404.html', page('/404'));
+  write('hidden/index.html', page('/hidden/'));
+  write('private/index.html', '<meta content="NoIndex, follow" name="robots">');
+  write(article, '---\ntitle: One\n---\n\nInitial note.');
+  commit('2024-01-03T12:00:00Z');
+  const first = build();
+  assert.doesNotMatch(first, /private|404|hidden/);
+  assert.match(first, /example\/<\/loc>\s*<lastmod>2024-01-02/);
+  assert.equal(first, build());
+  write('tools/new/index.html', page('/tools/new/'));
+  write('id/about/index.html', page('/id/about/'));
+  write(article, '---\ntitle: Revised\n---\n\nRevised text.');
+  write('index.html', page('/') + '<main>Hello</main><style>body{color:blue}</style>');
+  commit('2024-02-01T20:00:00Z');
+  const revised = build();
+  assert.match(revised, /fun\/<\/loc>\s*<lastmod>2024-01-03/);
+  assert.match(revised, /example\/<\/loc>\s*<lastmod>2024-02-02/);
+  assert.match(read('journal/example/index.html'), /"datePublished": "2024-01-02"/);
+  for (const url of ['/tools/new/', '/id/about/']) {
+    for (const file of ['sitemap.xml', 'llms.txt', '_routes.json']) assert.ok(read(file).includes(url));
+  }
+  write('content/journal/2024-02-10-two.md', '---\ntitle: Second\n---\n\nSecond entry.');
+  commit('2024-02-10T03:00:00Z');
+  assert.ok(build().includes('/journal/two/'));
+  fs.unlinkSync(path.join(tmp, 'content/journal/2024-02-10-two.md'));
+  fs.unlinkSync(path.join(tmp, 'tools/new/index.html'));
+  commit('2024-02-12T12:00:00Z');
+  const after = build();
+  assert.match(after, /journal\/<\/loc>\s*<lastmod>2024-02-12/);
+  for (const file of ['sitemap.xml', 'llms.txt', '_routes.json']) assert.doesNotMatch(read(file), /tools\/new|journal\/two/);
+  assert.ok(!fs.existsSync(path.join(tmp, 'journal/two/index.html')));
+  fs.unlinkSync(path.join(tmp, article));
+  assert.doesNotMatch(build(), /journal/);
+  write('sitemap.xml', first);
+  assert.throws(() => run(process.execPath, ['scripts/verify-index.mjs']), /sitemap does not match/);
+  write('about/index.html', page('/wrong/'));
+  assert.throws(build, /canonical/);
+  write('about/index.html', page('/about/'));
+  write(article, '---\ntitle: Date\nupdated: 2024-02-31\n---\n\nBody.');
+  assert.throws(build, /invalid date/);
+  console.log('ok - sitemap discovery, localization, revisions, exclusions, deletion and invalid builds');
+} finally {
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
