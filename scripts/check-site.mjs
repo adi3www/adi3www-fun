@@ -149,7 +149,7 @@ t('language button: present on every page except home, label starts as "bahasa"'
   for (const p of pages) {
     const has = /data-lang-toggle/.test(p.html);
     assert.equal(has, p.lang, p.file + ' language button');
-    assert.equal(/src="\/i18n\.js(?:\?v=\d+)?"/.test(p.html), p.lang, p.file + ' i18n.js');
+    assert.equal(/src="\/i18n\.js(?:\?v=[a-f0-9]+)?"/.test(p.html), p.lang, p.file + ' i18n.js');
     if (has) {
       assert.match(p.html, /<span class="lang-label" lang="id">bahasa<\/span>/);
       // one row with the breadcrumb on the left and the button on the right, never inside the footer
