@@ -383,7 +383,7 @@
       });
       document.querySelectorAll('a[href^="/"]:not([data-lang-toggle])').forEach(function (a) {
         if (/^\/(?:id\/)?(?:about|tools|journal)\//.test(a.pathname)) {
-          a.pathname = (lang === 'id' ? '/id' : '') + a.pathname.replace(/^\/id\//, '/');
+          a.setAttribute('href', (lang === 'id' ? '/id' : '') + a.pathname.replace(/^\/id\//, '/') + a.search + a.hash);
         }
       });
       sizeText();

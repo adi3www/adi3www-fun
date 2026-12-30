@@ -7,6 +7,6 @@ window.addEventListener('pageshow', function () {
   } catch (_) {}
   document.querySelectorAll('a[href^="/"]').forEach(function (a) {
     var path = a.pathname.replace(/^\/id\//, '/');
-    if (['/about/', '/journal/', '/tools/'].includes(path)) a.pathname = prefix + path;
+    if (['/about/', '/journal/', '/tools/'].includes(path)) a.setAttribute('href', prefix + path);
   });
 });
