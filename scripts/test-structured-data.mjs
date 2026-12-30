@@ -35,10 +35,14 @@ assert.equal(person.alternateName, 'adi3www');
 assert.equal(person.url, origin + '/about/');
 assert.ok(person.sameAs.includes('https://github.com/adi3www'));
 assert.ok(person.sameAs.includes('https://x.com/adi3www'));
-assert.ok(person.sameAs.includes('https://pump.fun/u/adi3www'));
+const pumpProfile = 'https://pump.fun/profile/adi3www';
+const pumpReferral = 'https://pump.fun/u/adi3www';
+assert.ok(person.sameAs.includes(pumpProfile));
+assert.ok(!person.sameAs.includes(pumpReferral));
 assert.equal(new Set(person.sameAs).size, person.sameAs.length);
 for (const url of person.sameAs) {
-  assert.ok(home.html.includes('href="' + url + '"'), 'profile missing from menu ' + url);
+  const menuUrl = url === pumpProfile ? pumpReferral : url;
+  assert.ok(home.html.includes('href="' + menuUrl + '"'), 'missing menu link ' + menuUrl);
   assert.ok(['x.com', 'github.com', 'pump.fun', 'open.spotify.com'].includes(new URL(url).hostname), 'unexpected identity link ' + url);
 }
 
