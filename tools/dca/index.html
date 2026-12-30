@@ -39,8 +39,8 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=f32e7a8165">
-  <script src="/i18n.js?v=250d0d22ea"></script>
+  <link rel="stylesheet" href="/style.css?v=317ca595b9">
+  <script src="/i18n.js?v=ddaed570dc"></script>
 
   <!-- structured data (seo) -->
   <script type="application/ld+json">
@@ -135,6 +135,16 @@
 
     <hr>
 
+    <section class="about worked">
+      <h2 data-i="example.dca.h">does adding $300 cut a loss?</h2>
+      <p data-i="example.dca.1">start with $500 at a $200k market cap. at $100k, that position is worth $250. add $300 at that price and you now have <strong>$550 against $800 spent</strong>. the loss is still $250.</p>
+      <p data-i="example.dca.2">try changing the new buy from $300 to $0. the gain needed to break even jumps from 45.45% to 100%. the dollar loss stays put. this assumes unchanged token supply, with no fees or slippage.</p>
+      <button type="button" class="tab" data-example="dca" hidden data-i="example.dca.button">[ try the $300 example ]</button>
+      <p role="status" class="note" hidden data-i="example.busy">your entries are untouched. empty these fields first or use “clear all” to reset every tab.</p>
+    </section>
+
+    <hr>
+
     <section class="about">
       <h2 data-i="how">how it works</h2>
       <p data-i="dca.p1">dca means buying more of the same coin over time. when you buy again at a lower market cap, your average buy moves down toward the current price.</p>
@@ -163,9 +173,10 @@
         </div>
       </details>
     </nav>
-    <p>© 2026 <a href="/">adiew</a></p>
+    <p>© 2026 <a href="/">adiew</a> · <a href="/privacy/" data-i="nav.privacy">privacy</a></p>
   </footer>
 
-  <script src="/tools/dca/dca.js?v=9cfa20456c" defer></script>
+  <script src="/tools/dca/dca.js?v=692b39aa6e" defer></script>
+  <script type="module" src="/tools/examples.js?v=db01890130"></script>
 </body>
 </html>

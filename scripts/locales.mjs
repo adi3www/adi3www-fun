@@ -60,6 +60,7 @@ const calculatorSearch = new Map([
 
 // Reuse the existing text for translated social cards and other pages.
 const copy = new Map([
+  ['/privacy/', ['privacy.title', 'privacy.desc']],
   ['/about/', ['about.bio', 'about.intro']],
   ['/tools/', ['tools.bio', 'tools.ip']],
   ['/tools/dca/', ['dca.bio', 'tools.dca']],
@@ -112,7 +113,7 @@ const homeGraph = JSON.parse(read('index.html').match(jsonld)?.[1] || '{}')['@gr
 const site = homeGraph?.find(node => node['@type'] === 'WebSite');
 if (!site?.['@id'] || !site.publisher?.['@id']) throw new Error('Missing WebSite or publisher ID in index.html');
 const person = site.publisher;
-const fragments = { ProfilePage: 'profile', CollectionPage: 'collection', WebApplication: 'app', Blog: 'blog', BlogPosting: 'article' };
+const fragments = { WebPage: 'webpage', ProfilePage: 'profile', CollectionPage: 'collection', WebApplication: 'app', Blog: 'blog', BlogPosting: 'article' };
 
 function renderHead(head, body, base, lang, post) {
   const id = lang === 'id';
@@ -175,7 +176,7 @@ function renderHead(head, body, base, lang, post) {
       for (const item of main.mainEntity?.itemListElement || []) item.url = localize(item.url);
       for (const item of crumbs.itemListElement) item.item = localize(item.item);
       crumbs.itemListElement.at(-1).item = url;
-      if (post) crumbs.itemListElement.at(-1).name = heading;
+      if (post || base === '/privacy/') crumbs.itemListElement.at(-1).name = heading;
       if (base === '/about/') crumbs.itemListElement.at(-1).name = plain('nav.about');
     }
     if (search) {

@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node scripts/test-ip-core.mjs && node scripts/check-site.mjs && node scripts/test-structured-data.mjs && node scripts/test-csp.mjs && node scripts/test-ip-privacy.mjs && node scripts/test-finance-privacy.mjs && node scripts/test-sitemap.mjs",
+    "test": "node scripts/test-ip-core.mjs && node scripts/check-site.mjs && node scripts/test-structured-data.mjs && node scripts/test-csp.mjs && node scripts/test-ip-privacy.mjs && node scripts/test-finance-privacy.mjs && node scripts/test-sitemap.mjs && node scripts/test-dist.mjs",
     "journal": "npm run build",
-    "build": "node scripts/build-journal.mjs && node scripts/verify-index.mjs && node scripts/test-structured-data.mjs && node scripts/test-csp.mjs && node scripts/test-finance-privacy.mjs"
+    "build": "node scripts/build-journal.mjs && node scripts/verify-index.mjs && node scripts/test-structured-data.mjs && node scripts/test-csp.mjs && node scripts/test-finance-privacy.mjs && node scripts/build-dist.mjs && node scripts/check-links.mjs",
+    "links": "node scripts/check-links.mjs --external"
   }
 }

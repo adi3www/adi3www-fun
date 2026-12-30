@@ -198,7 +198,7 @@ ${main}
 
   <footer>
 ${nav(withJournal)}
-    <p>© 2026 <a href="/">adiew</a></p>
+    <p>© 2026 <a href="/">adiew</a> · <a href="/privacy/" data-i="nav.privacy">privacy</a></p>
   </footer>
 </body>
 </html>

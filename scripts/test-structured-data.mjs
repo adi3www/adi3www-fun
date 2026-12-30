@@ -10,7 +10,7 @@ const calculatorNames = {
 const pages = new Map();
 for (const { url, html, indexed } of discover()) {
   // Keep auto-discovery open to other hand-written pages without a profile.
-  if (!indexed || !/^\/(?:$|(?:id\/)?(?:about|tools(?:\/(?:dca|be|ip))?|journal(?:\/[a-z0-9-]+)?)\/$)/.test(url)) continue;
+  if (!indexed || !/^\/(?:$|(?:id\/)?(?:about|privacy|tools(?:\/(?:dca|be|ip))?|journal(?:\/[a-z0-9-]+)?)\/$)/.test(url)) continue;
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
   assert.equal(blocks.length, 1, url + ' needs one JSON-LD block');
   const data = JSON.parse(blocks[0][1]);
@@ -75,6 +75,7 @@ for (const [url, { graph, html }] of pages) {
   }
   assert.equal(pages.get(profile).graph[0].mainEntity['@id'], main.author['@id'], url);
   assert.equal(main.author['@type'], 'Person', url);
+  if (url === base + '/privacy/') assert.equal(main['@type'], 'WebPage');
   assert.equal(main.author.name, person.name, url);
   assert.equal(main.author.url, profile, url);
   const tool = url.match(/\/tools\/(dca|be|ip)\/$/)?.[1];

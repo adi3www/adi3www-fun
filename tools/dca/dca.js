@@ -72,6 +72,12 @@
       '<em class="' + (down ? 'good' : 'bad') + '">(' + Math.abs(chg).toFixed(2) + '% ' + tr(down ? 'lower' : 'higher') + ')</em></p>';
 
     html += row(tr('total invested'), fu(inv + amt));
+    // At constant supply, a purchase at the current price changes exposure,
+    // while the existing dollar P/L is unchanged before fees and slippage.
+    var pnl = inv * (now / avg - 1);
+    html += row(tr('value at current mc'), fu(units * now));
+    html += row(tr('profit or loss before fees'), (pnl < 0 ? '-' : '') + fu(Math.abs(pnl)), pnl < 0 ? 'bad' : 'good');
+    if (newAvg > now) html += row(tr('gain to break even'), pc((newAvg / now - 1) * 100));
     html += row(tr('current mc vs your old avg'), pc((now / avg - 1) * 100), now <= avg ? 'bad' : 'good');
     html += row(tr('current mc vs your new avg'), pc((now / newAvg - 1) * 100), now <= newAvg ? 'bad' : 'good');
     $('out').innerHTML = html;

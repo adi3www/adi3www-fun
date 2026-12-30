@@ -11,6 +11,43 @@
   // ---------------------------------------------------------------- static html text (key -> indonesian html)
   // voice: casual and understated. "gw" and "lu" only where a pronoun is needed, plain clean indonesian elsewhere.
   var S = {
+    // privacy and worked examples
+    'privacy.desc': 'cara situs ini menangani input kalkulator, link ip, pilihan bahasa, analitik, dan cookie, serta cara menghubungi adiew.',
+    'nav.privacy': 'privasi',
+    'privacy.title': 'kebijakan privasi',
+    'privacy.date': 'adi3www.fun · diperbarui 30 desember 2026',
+    'privacy.local.h': 'yang tetap di browser lu',
+    'privacy.local.1': 'kalkulator ip, dca, dan balik modal jalan di perangkat lu. tools ini nggak ngirim input atau hasil ke gw dan nggak menyimpannya di penyimpanan lokal. ketiga kalkulator dan halaman ini nggak memuat google analytics.',
+    'privacy.local.2': 'di ip calc, “salin link” memasukkan input tab aktif, termasuk nama subnet, setelah tanda # di link. siapa pun yang dapat link itu bisa membacanya. “hapus semua” mengosongkan kolom di semua tab, termasuk yang tersembunyi. isi clipboard, riwayat browser, dan salinan yang sudah lu bagikan tetap ada.',
+    'privacy.local.3': 'kalau lu ganti bahasa, browser ini mengingat pilihan lu lewat <code>adi3www-lang</code>. hapus data situs di browser buat mereset pilihan itu.',
+    'privacy.network.h': 'hosting dan keamanan',
+    'privacy.network.1': 'cloudflare menyajikan situs ini dan menyaring trafik otomatis. cloudflare memproses detail permintaan seperti alamat ip, browser, halaman yang diminta, dan waktu akses. pemeriksaan keamanan bisa memakai cookie.',
+    'privacy.network.2': 'browser lu bisa mengirim laporan keamanan ke situs ini kalau ada sumber daya atau skrip yang melanggar aturan. laporan bisa memuat alamat halaman dan url yang diblokir. fungsi penerima cuma mencatat jenis aturan dan jumlahnya. cloudflare mengelola log jaringan secara terpisah sesuai <a href="https://www.cloudflare.com/privacypolicy/">kebijakan privasinya</a>.',
+    'privacy.cookies.h': 'analitik dan cookie',
+    'privacy.cookies.1': 'di beranda, halaman tentang, jurnal, dan daftar tools, gw pakai google analytics lewat google tag manager buat melihat halaman mana yang dipakai. google bisa menerima url halaman, sumber kunjungan, info perangkat dan koneksi, serta memakai cookie atau pengenal untuk membedakan kunjungan.',
+    'privacy.cookies.2': 'lu bisa memblokir atau menghapus cookie di browser dan memakai <a href="https://tools.google.com/dlpage/gaoptout">add-on untuk menonaktifkan analytics</a>. cek <a href="https://policies.google.com/technologies/partner-sites">cara google mengelola data dari situs partner</a>.',
+    'privacy.ads.h': 'iklan dan link referral',
+    'privacy.ads.1': 'situs ini punya tag verifikasi google adsense. kalau iklan tayang, google dan vendor lain bisa memakai cookie, alamat ip, atau pengenal lain untuk menampilkan dan mengukur iklan, termasuk iklan yang disesuaikan dengan kunjungan sebelumnya di sini atau di situs lain. atur personalisasi di <a href="https://myadcenter.google.com/">my ad center</a>.',
+    'privacy.ads.2': 'link bertanda “ref” berisi kode referral. gw bisa dapat imbalan kalau lu pakai link itu. situs tujuan punya kebijakan sendiri untuk kunjungan lu.',
+    'privacy.contact.h': 'kontak',
+    'privacy.contact.1': 'gw <a href="/about/">adiew</a>. kalau ada pertanyaan soal privasi atau permintaan terkait data, hubungi <a href="https://x.com/adi3www">@adi3www di x</a>. sebutkan halaman yang lu pakai dan kapan. nggak perlu kirim detail jaringan atau angka keuangan asli.',
+    'example.dca.h': 'tambah $300, rugi berkurang?',
+    'example.dca.1': 'lu masuk $500 di market cap $200k. saat turun ke $100k, nilainya tinggal $250. kalau lu tambah $300 di situ, nilai posisi jadi <strong>$550 dari modal $800</strong>. ruginya masih $250.',
+    'example.dca.2': 'coba ubah pembelian baru dari $300 ke $0. kenaikan yang dibutuhkan buat balik modal berubah dari 45,45% ke 100%. nominal ruginya tetap. hitungan ini menganggap suplai token tetap, tanpa fee dan slippage.',
+    'example.dca.button': '[ coba contoh $300 ]',
+    'example.busy': 'isian lu tetap aman. kosongkan kolom contoh dulu atau pakai “hapus semua” buat mereset semua tab.',
+    'example.loss.h': 'kenapa naik 75% masih kurang',
+    'example.loss.1': 'misalnya $400 turun jadi $100. naik 75% cuma menambah $75 dari sisa $100. totalnya $175, masih kurang $225. buat menutup selisih awal $300 dari $100, lu butuh <strong>kenaikan 300%, alias jadi 4× lipat</strong>.',
+    'example.loss.2': 'coba ganti ruginya ke 80%. dari $400 tadi tinggal $80, jadi targetnya 5×. rugi bertambah lima poin persentase, tapi pengalinya naik satu penuh. kalau rugi 100%, nggak ada saldo tersisa yang bisa tumbuh.',
+    'example.loss.button': '[ coba rugi 75% ]',
+    'example.subnet.h': 'apakah .63 bisa dipakai host?',
+    'example.subnet.1': 'coba <strong>192.0.2.21/26</strong>. enam bit host menghasilkan 64 alamat. network mulai di .0 dan broadcast di .63, jadi host bisa pakai .1 sampai .62. ubah ke /25 dan .63 bisa dipakai karena broadcast pindah ke .127.',
+    'example.subnet.button': '[ coba /26 ]',
+    'example.plan.h': 'satu /24, tiga jaringan',
+    'example.plan.1': 'lab butuh 60 host, wi-fi 30, dan kamera 12. pakai aturan ipv4 standar dan alokasikan blok terbesar dulu. dari 192.0.2.0/24 lu dapat <strong>.0/26, .64/27, dan .96/28</strong>. alamat pertama yang belum dialokasikan adalah .112.',
+    'example.plan.2': 'coba ubah wi-fi jadi 31 host. /27 cuma punya 30 alamat yang bisa dipakai, jadi wi-fi butuh /26 dan blok kamera bergeser ke .128/28. ikut hitung gateway kalau butuh alamat sendiri.',
+    'example.plan.button': '[ coba skema vlsm ini ]',
+
     // navigation and shared
     'nav.home': 'beranda',
     'nav.about': 'tentang',
@@ -114,6 +151,9 @@
     'your avg buy': 'avg buy lu',
     'lower': 'lebih rendah',
     'higher': 'lebih tinggi',
+    'value at current mc': 'nilai di mc sekarang',
+    'profit or loss before fees': 'untung atau rugi sebelum fee',
+    'gain to break even': 'kenaikan untuk balik modal',
     'total invested': 'total modal',
     'current mc vs your old avg': 'mc sekarang vs avg lama lu',
     'current mc vs your new avg': 'mc sekarang vs avg baru lu',
@@ -385,7 +425,7 @@
         });
       });
       document.querySelectorAll('a[href^="/"]:not([data-lang-toggle])').forEach(function (a) {
-        if (/^\/(?:id\/)?(?:about|tools|journal)\//.test(a.pathname)) {
+        if (/^\/(?:id\/)?(?:about|tools|journal|privacy)\//.test(a.pathname)) {
           a.setAttribute('href', (lang === 'id' ? '/id' : '') + a.pathname.replace(/^\/id\//, '/') + a.search + a.hash);
         }
       });

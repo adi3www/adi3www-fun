@@ -26,11 +26,20 @@ export async function onRequest({ request, next }) {
   // Cloudflare reads this header and applies the nonce to its own injected scripts.
   // Never grant it to arbitrary inline scripts in the HTML.
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
-  // All calculators use only local assets and the same-origin Cloudflare challenge.
-  const csp = /^\/(?:id\/)?tools\/(?:ip|dca|be)\/$/.test(new URL(request.url).pathname)
+  // Keep analytics off the calculators and the privacy notice.
+  const url = new URL(request.url);
+  const csp = /^\/(?:id\/)?(?:tools\/(?:ip|dca|be)|privacy)\/$/.test(url.pathname)
     ? "default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     : headers.get('Content-Security-Policy');
-  headers.set('Content-Security-Policy', csp.replace(/\bscript-src\s+/, "script-src 'nonce-" + nonce + "' "));
+  const enforced = csp.replace(/\bscript-src\s+/, "script-src 'nonce-" + nonce + "' ");
+  headers.set('Content-Security-Policy', enforced);
+
+  // Trial a narrower tag-manager host list and disable workers in the trial.
+  // Keep the same nonce so Cloudflare challenges work under both policies.
+  const trial = enforced.replaceAll('https://*.googletagmanager.com', 'https://www.googletagmanager.com');
+  headers.set('Reporting-Endpoints', 'csp="' + url.origin + '/csp-report"');
+  headers.set('Content-Security-Policy-Report-Only', trial +
+    "; script-src-attr 'none'; worker-src 'none'; report-uri /csp-report; report-to csp");
   headers.set('Cache-Control', 'private, no-store');
   headers.delete('ETag');
   headers.delete('Last-Modified');

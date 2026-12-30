@@ -130,7 +130,7 @@ export function buildIndex(posts) {
 
   const routes = JSON.parse(read('_routes.json'));
   // Match HTML only. The existing journal wildcard also covers new posts.
-  routes.include = [...all.filter((p) => !/^\/(?:id\/)?journal\//.test(p.url)).map((p) => p.url), '/journal/*', '/id/journal/*', '/404'];
+  routes.include = [...all.filter((p) => !/^\/(?:id\/)?journal\//.test(p.url)).map((p) => p.url), '/journal/*', '/id/journal/*', '/404', '/csp-report'];
   if (routes.include.length + routes.exclude.length > 100 || [...routes.include, ...routes.exclude].some((r) => r.length > 100)) {
     throw new Error('Pages routing limit reached. Group routes before deploying.');
   }

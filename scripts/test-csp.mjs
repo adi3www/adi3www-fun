@@ -77,3 +77,52 @@ for (const response of [Response.redirect('https://adi3www.fun/'), new Response(
   assert.equal(await onRequest({ request: new Request('https://adi3www.fun/'), next: () => response }), response);
 }
 console.log('ok - Cloudflare CSP, nonce rotation, security headers, cache and static routes');
+
+assert.ok(routed('/csp-report'));
+assert.ok(!routed('/.well-known/security.txt'));
+for (const page of ['/', '/privacy/', '/id/privacy/', '/tools/be/', '/id/tools/ip/']) {
+  const response = await onRequest({
+    request: new Request('https://adi3www.fun' + page),
+    next: () => new Response('', { headers: { 'Content-Type': 'text/html' } })
+  });
+  const enforced = response.headers.get('Content-Security-Policy');
+  const trial = response.headers.get('Content-Security-Policy-Report-Only');
+  const nonce = enforced.match(/'nonce-[^']+'/)[0];
+  assert.ok(trial.includes(nonce));
+  assert.match(trial, /worker-src 'none'; report-uri \/csp-report; report-to csp/);
+  assert.doesNotMatch(trial, /unsafe-inline|unsafe-eval|report-sample/);
+  assert.doesNotMatch(enforced, /report-to|report-uri/);
+  assert.equal(response.headers.get('Reporting-Endpoints'), 'csp="https://adi3www.fun/csp-report"');
+  if (page !== '/') assert.doesNotMatch(trial + enforced, /googletagmanager|google-analytics/);
+}
+
+const { onRequest: receive } = await import('../functions/csp-report.js');
+const endpoint = 'https://adi3www.fun/csp-report';
+const send = async (body, type = 'application/csp-report') => (await receive({ request: new Request(endpoint, {
+  method: 'POST', body, headers: { 'Content-Type': type }
+}) })).status;
+const documentURL = 'https://adi3www.fun/tools/ip/?private=secret';
+const legacy = JSON.stringify({ 'csp-report': {
+  'document-uri': documentURL, 'effective-directive': 'img-src', 'blocked-uri': 'private', 'script-sample': 'secret'
+} });
+const report = { type: 'csp-violation', body: { documentURL, effectiveDirective: 'script-src-elem' } };
+const info = console.info;
+const logs = [];
+console.info = (...args) => logs.push(JSON.stringify(args));
+try {
+  assert.equal((await receive({ request: new Request(endpoint) })).status, 405);
+  assert.equal(await send(legacy), 204);
+  assert.equal(await send(JSON.stringify([report, report]), 'application/reports+json; charset=utf-8'), 204);
+  assert.equal(await send(legacy.replace('img-src', 'private')), 204);
+  assert.equal(await send(legacy.replace('adi3www.fun', 'example.org')), 400);
+  assert.equal(await send(legacy, 'text/plain'), 415);
+  assert.equal(await send('{"broken"'), 400);
+  assert.equal(await send('x'.repeat(16385)), 413);
+  assert.equal(await send(JSON.stringify(Array(21).fill(report)), 'application/reports+json'), 400);
+  assert.equal(logs.length, 3);
+  assert.match(logs[1], /"script-src-elem":2/);
+  assert.doesNotMatch(logs.join(''), /private|secret|https|tools/);
+} finally {
+  console.info = info;
+}
+console.log('ok - independent CSP trial, bounded reports and category-only logging');

@@ -4,17 +4,20 @@
     "/",
     "/about/",
     "/id/about/",
+    "/id/privacy/",
     "/id/tools/",
     "/id/tools/be/",
     "/id/tools/dca/",
     "/id/tools/ip/",
+    "/privacy/",
     "/tools/",
     "/tools/be/",
     "/tools/dca/",
     "/tools/ip/",
     "/journal/*",
     "/id/journal/*",
-    "/404"
+    "/404",
+    "/csp-report"
   ],
   "exclude": [
     "/journal/journal.css",

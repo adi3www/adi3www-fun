@@ -20,6 +20,7 @@ const PAGES = [
   { file: 'tools/dca/index.html', url: '/tools/dca/', lang: true, indexed: true, image: '/tools/dca/social-preview.png' },
   { file: 'tools/be/index.html', url: '/tools/be/', lang: true, indexed: true, image: '/tools/be/social-preview.png' },
   { file: 'tools/ip/index.html', url: '/tools/ip/', lang: true, indexed: true, image: '/tools/ip/social-preview.png' },
+  { file: 'privacy/index.html', url: '/privacy/', lang: true, indexed: true, image: '/social-preview.png' },
   { file: '404.html', url: null, lang: false, indexed: false, image: null }
 ];
 
@@ -172,7 +173,7 @@ t('every data-i key has an indonesian translation', () => {
   }
   assert.ok(keys > 60);
   for (const k of Object.keys(S)) {
-    assert.ok(pages.some((p) => p.html.includes('"' + k + '"')) || read('scripts/build-journal.mjs').includes('"' + k + '"'), 'unused translation key ' + k);
+    assert.ok(pages.some((p) => p.html.includes('"' + k + '"')) || read('scripts/locales.mjs').includes("'" + k + "'") || read('scripts/build-journal.mjs').includes('"' + k + '"'), 'unused translation key ' + k);
   }
 });
 
@@ -193,6 +194,10 @@ t('no inline scripts, no analytics on calculators, google tag loads in order els
     assert.equal(inline.length, 0, p.file + ' has an inline script');
   }
   for (const p of pages.filter((x) => x.indexed)) {
+    if (p.url === '/privacy/') {
+      assert.doesNotMatch(p.html, /gtag-init|googletagmanager|google-analytics|cloudflareinsights/i);
+      continue;
+    }
     if (['/tools/ip/', '/tools/be/', '/tools/dca/'].includes(p.url)) {
       assert.doesNotMatch(p.html, /gtag-init|googletagmanager|google-analytics|cloudflareinsights/i);
       assert.match(p.html, /id="clear-all"/);

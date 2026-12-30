@@ -2,7 +2,7 @@
 
 ## supported versions
 
-this is a static site with no backend, no user accounts, and no stored user data.
+the site uses cloudflare pages and functions. calculators run locally without user accounts. please omit real calculator inputs and private data from reports.
 only the latest version on the `main` branch is maintained.
 
 ## reporting a vulnerability

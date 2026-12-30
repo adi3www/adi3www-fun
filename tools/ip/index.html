@@ -39,9 +39,9 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=f32e7a8165">
+  <link rel="stylesheet" href="/style.css?v=317ca595b9">
   <link rel="stylesheet" href="/tools/ip/ip.css?v=f327de9402">
-  <script src="/i18n.js?v=250d0d22ea"></script>
+  <script src="/i18n.js?v=ddaed570dc"></script>
 
   <!-- structured data (seo) -->
   <script type="application/ld+json">
@@ -182,6 +182,22 @@
 
     <hr>
 
+    <section class="about worked">
+      <h2 data-i="example.subnet.h">is .63 a usable host?</h2>
+      <p data-i="example.subnet.1">try <strong>192.0.2.21/26</strong>. six host bits give 64 addresses. the network starts at .0 and broadcast is .63, leaving .1 through .62 for hosts. change the prefix to /25 and .63 becomes usable because broadcast moves to .127.</p>
+      <button type="button" class="tab" data-example="subnet" hidden data-i="example.subnet.button">[ try /26 ]</button>
+      <p role="status" class="note" hidden data-i="example.busy">your entries are untouched. empty these fields first or use “clear all” to reset every tab.</p>
+    </section>
+    <section class="about worked">
+      <h2 data-i="example.plan.h">one /24, three networks</h2>
+      <p data-i="example.plan.1">a lab needs 60 hosts, wi-fi needs 30 and cameras need 12. with standard ipv4 reservations, allocate the biggest block first. from 192.0.2.0/24 you get <strong>.0/26, .64/27 and .96/28</strong>. the first free address is .112.</p>
+      <p data-i="example.plan.2">change wi-fi to 31 hosts. a /27 has only 30 usable addresses, so wi-fi now takes a /26 and the camera block shifts to .128/28. include a gateway in the count if it needs its own address.</p>
+      <button type="button" class="tab" data-example="plan" hidden data-i="example.plan.button">[ try this vlsm plan ]</button>
+      <p role="status" class="note" hidden data-i="example.busy">your entries are untouched. empty these fields first or use “clear all” to reset every tab.</p>
+    </section>
+
+    <hr>
+
     <section class="about">
       <h2 data-i="how">how it works</h2>
       <p data-i="ip.p1">an address and a netmask are just numbers. the network address is the address with all host bits set to zero (address and netmask). the last address is the address with all host bits set to one. in the binary rows, bright bits belong to the network, dim bits to the host, and highlighted bits are the ones a split borrows.</p>
@@ -210,9 +226,10 @@
         </div>
       </details>
     </nav>
-    <p>© 2026 <a href="/">adiew</a></p>
+    <p>© 2026 <a href="/">adiew</a> · <a href="/privacy/" data-i="nav.privacy">privacy</a></p>
   </footer>
 
   <script type="module" src="/tools/ip/ui.js?v=fd44b1d6ec"></script>
+  <script type="module" src="/tools/examples.js?v=db01890130"></script>
 </body>
 </html>

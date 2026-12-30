@@ -40,9 +40,9 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=f32e7a8165">
+  <link rel="stylesheet" href="/style.css?v=317ca595b9">
   <link rel="stylesheet" href="/tools/ip/ip.css?v=f327de9402">
-  <script src="/i18n.js?v=250d0d22ea"></script>
+  <script src="/i18n.js?v=ddaed570dc"></script>
 
   <!-- structured data (seo) -->
   <script type="application/ld+json">
@@ -183,6 +183,22 @@
 
     <hr>
 
+    <section class="about worked">
+      <h2 data-i="example.subnet.h">apakah .63 bisa dipakai host?</h2>
+      <p data-i="example.subnet.1">coba <strong>192.0.2.21/26</strong>. enam bit host menghasilkan 64 alamat. network mulai di .0 dan broadcast di .63, jadi host bisa pakai .1 sampai .62. ubah ke /25 dan .63 bisa dipakai karena broadcast pindah ke .127.</p>
+      <button type="button" class="tab" data-example="subnet" hidden data-i="example.subnet.button">[ coba /26 ]</button>
+      <p role="status" class="note" hidden data-i="example.busy">isian lu tetap aman. kosongkan kolom contoh dulu atau pakai “hapus semua” buat mereset semua tab.</p>
+    </section>
+    <section class="about worked">
+      <h2 data-i="example.plan.h">satu /24, tiga jaringan</h2>
+      <p data-i="example.plan.1">lab butuh 60 host, wi-fi 30, dan kamera 12. pakai aturan ipv4 standar dan alokasikan blok terbesar dulu. dari 192.0.2.0/24 lu dapat <strong>.0/26, .64/27, dan .96/28</strong>. alamat pertama yang belum dialokasikan adalah .112.</p>
+      <p data-i="example.plan.2">coba ubah wi-fi jadi 31 host. /27 cuma punya 30 alamat yang bisa dipakai, jadi wi-fi butuh /26 dan blok kamera bergeser ke .128/28. ikut hitung gateway kalau butuh alamat sendiri.</p>
+      <button type="button" class="tab" data-example="plan" hidden data-i="example.plan.button">[ coba skema vlsm ini ]</button>
+      <p role="status" class="note" hidden data-i="example.busy">isian lu tetap aman. kosongkan kolom contoh dulu atau pakai “hapus semua” buat mereset semua tab.</p>
+    </section>
+
+    <hr>
+
     <section class="about">
       <h2 data-i="how">cara kerjanya</h2>
       <p data-i="ip.p1">alamat dan netmask itu cuma angka. network address adalah alamat dengan semua bit host diatur ke nol (hasil operasi and antara alamat dan netmask). alamat terakhir adalah alamat dengan semua bit host diatur ke satu. di baris biner, bit terang milik network, bit redup milik host, dan bit yang disorot adalah bit yang dipinjam saat network dipecah.</p>
@@ -211,9 +227,10 @@
         </div>
       </details>
     </nav>
-    <p>© 2026 <a href="/">adiew</a></p>
+    <p>© 2026 <a href="/">adiew</a> · <a href="/id/privacy/" data-i="nav.privacy">privasi</a></p>
   </footer>
 
   <script type="module" src="/tools/ip/ui.js?v=fd44b1d6ec"></script>
+  <script type="module" src="/tools/examples.js?v=db01890130"></script>
 </body>
 </html>

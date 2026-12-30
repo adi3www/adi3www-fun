@@ -68,7 +68,7 @@ jobs:
         run: |
           git add -A -- sitemap.xml llms.txt _routes.json \
             ':(glob)journal/**/index.html' ':(glob)id/**/index.html' \
-            about/index.html tools/index.html tools/*/index.html
+            about/index.html privacy/index.html tools/index.html tools/*/index.html
           if git diff --cached --quiet; then
             echo "No generated files to sync."
             exit 0
