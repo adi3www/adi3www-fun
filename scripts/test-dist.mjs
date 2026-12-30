@@ -20,11 +20,18 @@ const policy = read('.well-known/security.txt');
 assert.match(policy, /^Contact: https:\/\//m);
 assert.match(policy, /^Canonical: https:\/\/adi3www\.fun\/\.well-known\/security\.txt$/m);
 for (const file of files.filter(file => file.endsWith('.html'))) {
-  if (file.endsWith('privacy/index.html')) {
-    assert.doesNotMatch(read(file), /gtm\.js|gtag-init|cloudflareinsights/);
+  const html = read(file);
+  // Review any new account verification or third-party script before publishing.
+  assert.doesNotMatch(html, /<meta\b[^>]*\bname\s*=\s*["']?[\w-]+-account\b/i, file);
+  const external = [];
+  for (const [, src] of html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi)) {
+    if (new URL(src, 'https://adi3www.fun').origin !== 'https://adi3www.fun') external.push(src);
   }
-  assert.match(read(file), /<html lang="en">/, file);
-  assert.match(read(file), /<\/details>\s*<a href="\/privacy\/"/, file);
+  const analytics = ['index.html', 'about/index.html', 'tools/index.html'].includes(file);
+  assert.deepEqual(external, analytics ? ['https://www.googletagmanager.com/gtm.js?id=GTM-PDQCGPMB'] : [], file);
+  if (!analytics) assert.doesNotMatch(html, /gtm\.js|gtag-init|cloudflareinsights/);
+  assert.match(html, /<html lang="en">/, file);
+  assert.match(html, /<\/details>\s*<a href="\/privacy\/"/, file);
 }
 execFileSync(process.execPath, ['scripts/check-links.mjs'], { cwd: root });
 // Mutate a temporary copy so a failed test can never contaminate the release.
@@ -44,7 +51,7 @@ try {
         process.exit(2);
       }
       if (url.hostname === 'x.com') return new Response(null, { status: 403 });
-      if (url.hostname === 'myadcenter.google.com') return Response.redirect('https://www.google.com/ads/preferences');
+      if (url.hostname === 'tools.google.com') return Response.redirect('https://support.google.com/analytics/');
       if (url.hostname === 'github.com' && url.pathname === '/adi3www') return new Response(null, { status: 410 });
       return new Response(null, { status: 200 });
     };
@@ -56,7 +63,7 @@ try {
   assert.match(mock.stderr, /::error::410 https:\/\/github\.com\/adi3www/);
   assert.match(mock.stderr, /::warning::unverified https:\/\/x\.com/);
   assert.match(mock.stderr, /unapproved destination example\.invalid/);
-  assert.match(mock.stdout, /200 https:\/\/myadcenter\.google\.com/);
+  assert.ok(mock.stdout.includes('200 https://tools.google.com/dlpage/gaoptout'));
   fs.appendFileSync(copy + '/dist/index.html', '<a href="/missing/">test</a><a href="/tools/ip/#missing">anchor</a>');
   fs.rmSync(copy + '/dist/tools/ip/core.js');
   const run = spawnSync(process.execPath, ['scripts/check-links.mjs'], { cwd: copy, encoding: 'utf8' });
