@@ -56,13 +56,17 @@ for (const method of ['GET', 'HEAD']) {
     assert.ok(!headers.has('ETag') && !headers.has('Last-Modified'));
   }
 }
-// Only IP calc excludes analytics hosts, while retaining the Cloudflare challenge nonce.
-for (const path of ['/tools/ip/?v=2', '/id/tools/ip/', '/tools/dca/', '/id/tools/dca/', '/tools/be/', '/id/tools/be/']) {
+// Both languages of all calculators exclude analytics, while the tools index keeps it.
+for (const path of ['/tools/ip/?v=2', '/id/tools/ip/', '/tools/dca/', '/id/tools/dca/', '/tools/be/', '/id/tools/be/', '/tools/', '/id/tools/']) {
   const request = new Request('https://adi3www.fun' + path);
-  const next = () => new Response('', { headers: { 'Content-Type': 'text/html' } });
+  const next = () => {
+    const headers = new Headers(baseline);
+    headers.set('Content-Type', 'text/html');
+    return new Response('', { headers });
+  };
   const csp = (await onRequest({ request, next })).headers.get('Content-Security-Policy');
   assert.match(csp, /script-src 'nonce-[^']+' 'self'/);
-  if (path.includes('/tools/ip/')) {
+  if (!path.endsWith('/tools/')) {
     assert.doesNotMatch(csp, /https?:|unsafe-inline|unsafe-eval/);
     assert.ok(csp.includes("connect-src 'self';") && csp.includes("frame-ancestors 'none'"));
   } else {

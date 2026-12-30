@@ -46,6 +46,9 @@
     'journal.newer': '[ lebih baru ]',
     'journal.older': '[ lebih lama ]',
 
+    'calc.privacy': 'semua dihitung di browser lu. halaman ini nggak pakai google analytics.',
+    'calc.clear': '[ hapus semua ]',
+
     // dca calc
     'dca.bio': 'beli lagi. lihat avg lu turun.',
     'dca.avg': 'rata-rata beli sekarang (mc)',

@@ -187,16 +187,16 @@ t('script translations: templates, patterns and unknown text', () => {
   assert.equal(I18N.missing.length, before + 1);
 });
 
-t('no inline scripts, no analytics on IP calc, google tag loads in order elsewhere', () => {
+t('no inline scripts, no analytics on calculators, google tag loads in order elsewhere', () => {
   for (const p of pages) {
     const inline = [...p.html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*ld\+json)[^>]*>/g)];
     assert.equal(inline.length, 0, p.file + ' has an inline script');
   }
   for (const p of pages.filter((x) => x.indexed)) {
-    if (p.url === '/tools/ip/') {
+    if (['/tools/ip/', '/tools/be/', '/tools/dca/'].includes(p.url)) {
       assert.doesNotMatch(p.html, /gtag-init|googletagmanager|google-analytics|cloudflareinsights/i);
       assert.match(p.html, /id="clear-all"/);
-      assert.match(p.html, /data-i="ip.privacy"/);
+      assert.match(p.html, /data-i="(?:ip|calc)\.privacy"/);
       continue;
     }
     const init = p.html.indexOf('src="/gtag-init.js"');

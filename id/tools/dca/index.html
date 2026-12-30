@@ -40,8 +40,8 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=5690b3deb3">
-  <script src="/i18n.js?v=5307a99fae"></script>
+  <link rel="stylesheet" href="/style.css?v=f32e7a8165">
+  <script src="/i18n.js?v=250d0d22ea"></script>
 
   <!-- structured data (seo) -->
   <script type="application/ld+json">
@@ -94,10 +94,6 @@
     ]
   }
   </script>
-
-  <!-- google tag -->
-  <script src="/gtag-init.js"></script>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PDQCGPMB"></script>
 </head>
 <body class="page-sub">
   <main>
@@ -122,6 +118,11 @@
       <label><span data-i="dca.amt">pembelian baru (usd)</span><input id="amt" placeholder="0" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     </div>
     <p class="hint" data-i="hint.mc">market cap dalam usd. bisa pakai k, m, atau b, misalnya 200k atau 1.5m.</p>
+
+    <div class="privacy">
+      <p class="hint" data-i="calc.privacy">semua dihitung di browser lu. halaman ini nggak pakai google analytics.</p>
+      <button type="button" class="tab" id="clear-all" data-i="calc.clear">[ hapus semua ]</button>
+    </div>
 
     <hr>
 
@@ -160,6 +161,6 @@
     <p>© 2026 <a href="/">adiew</a></p>
   </footer>
 
-  <script src="/tools/dca/dca.js" defer></script>
+  <script src="/tools/dca/dca.js?v=9cfa20456c" defer></script>
 </body>
 </html>

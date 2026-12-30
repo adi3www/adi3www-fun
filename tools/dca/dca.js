@@ -77,11 +77,26 @@
     $('out').innerHTML = html;
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll('input'), function (el) {
+  var fields = document.querySelectorAll('main input');
+  Array.prototype.forEach.call(fields, function (el) {
     el.addEventListener('input', calc);
   });
 
   document.addEventListener('langchange', calc);
 
-  calc();
+  // Include hidden inputs and clear rendered results before history snapshots.
+  function clearAll() {
+    fields.forEach(function (field) { field.value = ''; });
+    calc();
+  }
+  $('clear-all').addEventListener('click', function () {
+    clearAll();
+    $('avg').focus();
+  });
+  window.addEventListener('pagehide', clearAll);
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) clearAll();
+  });
+
+  clearAll();
 })();

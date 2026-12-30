@@ -324,6 +324,25 @@ hr {
   color: var(--bg-deep);
 }
 
+/* Shared calculator privacy notice and reset button. */
+.privacy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1rem;
+  margin-top: 1rem;
+}
+
+.privacy .hint {
+  flex: 1 1 22rem;
+}
+
+#clear-all {
+  font-size: 0.85rem;
+  padding: 0.4rem 0;
+  margin-left: auto;
+}
+
 /* calculator controls and output */
 .tabs {
   display: flex;

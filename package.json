@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node scripts/test-ip-core.mjs && node scripts/check-site.mjs && node scripts/test-csp.mjs && node scripts/test-ip-privacy.mjs && node scripts/test-sitemap.mjs",
+    "test": "node scripts/test-ip-core.mjs && node scripts/check-site.mjs && node scripts/test-csp.mjs && node scripts/test-ip-privacy.mjs && node scripts/test-finance-privacy.mjs && node scripts/test-sitemap.mjs",
     "journal": "npm run build",
-    "build": "node scripts/build-journal.mjs && node scripts/verify-index.mjs && node scripts/test-csp.mjs"
+    "build": "node scripts/build-journal.mjs && node scripts/verify-index.mjs && node scripts/test-csp.mjs && node scripts/test-finance-privacy.mjs"
   }
 }

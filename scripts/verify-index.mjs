@@ -13,6 +13,14 @@ function verifyLanguages(pages) {
     const id = url.startsWith('/id/');
     const enPath = id ? url.slice(3) : url;
     const idPath = '/id' + enPath;
+    if (['/tools/dca/', '/tools/be/', '/tools/ip/'].includes(enPath)) {
+      assert.doesNotMatch(html, /gtag-init|googletagmanager|google-analytics|cloudflareinsights/i, 'unexpected analytics ' + url);
+      assert.match(html, /id="clear-all"/, 'missing clear button ' + url);
+      assert.match(html, /data-i="(?:ip|calc)\.privacy"/, 'missing privacy notice ' + url);
+      for (const [field] of html.matchAll(/<(?:input|textarea)\b[^>]*>/g)) {
+        assert.match(field, /autocomplete="off"/, 'field autocomplete enabled ' + url);
+      }
+    }
     if (!links.length && !html.includes('data-lang-toggle')) continue;
     assert.ok(indexed.has(enPath) && indexed.has(idPath), 'missing language counterpart ' + url);
     const expected = [['en', enPath], ['id', idPath], ['x-default', enPath]];
@@ -27,7 +35,6 @@ function verifyLanguages(pages) {
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
     assert.equal(graph[0].url, origin + url, 'structured data URL ' + url);
     if (id) assert.equal(graph[0].inLanguage, 'id');
-    if (enPath === '/tools/ip/') assert.doesNotMatch(html, /gtag-init|googletagmanager|google-analytics|cloudflareinsights/i);
     if (id) assert.doesNotMatch(html, /data-text-id|data-post-lang/);
   }
 }
