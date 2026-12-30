@@ -32,6 +32,10 @@ the links menu on every page. referral links are marked `ref` on the site.
 - [basedbot](https://t.me/based_eth_bot?start=r_adi3www) (ref)
 - [spotify](https://open.spotify.com/user/31kq6tck5pgbsc7tm3xl42gslgkq)
 
+## public identity
+
+The home page defines the WebSite and its publisher in JSON-LD. Edit public profile links there, and edit the subject list on the English About page. The localized About pages use the four existing role headings. The journal and tools reference the same person at `https://adi3www.fun/#person` and link to the relevant language version of About. Run `npm run build` to regenerate and check the output.
+
 ## built with
 
 plain html, css and vanilla javascript. no frameworks, no third-party packages. the build generates static files and cloudflare pages bundles one middleware function. calculations run entirely in the browser. switching languages on a calculator loads the public counterpart once without sending inputs, then swaps static text in place. the only thing the site stores in the browser is the chosen language (`localStorage`, key `adi3www-lang`).

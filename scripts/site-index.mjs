@@ -76,7 +76,7 @@ const labels = new Map([
 ]);
 
 function guide(pages) {
-  const sections = ['# adiew — unfiltered mind\n\n> Personal site of adiew (@adi3www), an accountant, musician and tinkerer. The site includes free browser-based calculators and a personal journal.'];
+  const sections = ['# adiew — unfiltered mind\n\n> Personal site of adiew (@adi3www), an accountant, musician, tinkerer and degen. The site includes free browser-based calculators and a personal journal.'];
   const groups = { About: [], 'Free tools': [], Journal: [], Indonesia: [], 'Other pages': [] };
   for (const { url, title, post } of pages) {
     const [name, description] = labels.get(url) || [title];

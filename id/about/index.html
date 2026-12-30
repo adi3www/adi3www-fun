@@ -49,30 +49,44 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "AboutPage",
+        "@type": "ProfilePage",
         "name": "siapa itu adiew?",
         "description": "versi singkatnya: gw hidup di antara spreadsheet, instrumen, terminal, dan chart memecoin.",
         "url": "https://adi3www.fun/id/about/",
         "mainEntity": {
           "@type": "Person",
+          "@id": "https://adi3www.fun/#person",
           "name": "adiew",
           "alternateName": "adi3www",
+          "url": "https://adi3www.fun/id/about/",
+          "image": "https://adi3www.fun/apple-touch-icon.png",
+          "sameAs": [
+            "https://x.com/adi3www",
+            "https://github.com/adi3www",
+            "https://open.spotify.com/user/31kq6tck5pgbsc7tm3xl42gslgkq"
+          ],
+          "description": "akuntan, musisi, tukang utak-atik, degen",
           "jobTitle": [
-            "accountant",
-            "musician",
-            "onchain trader"
+            "akuntan",
+            "musisi"
           ],
           "knowsAbout": [
             "accounting",
             "music",
-            "mikrotik routers",
             "web development",
             "artificial intelligence",
-            "onchain trading"
-          ],
-          "url": "https://adi3www.fun/"
+            "computer networking",
+            "MikroTik routers",
+            "cryptocurrency",
+            "onchain trading",
+            "memecoin"
+          ]
         },
-        "inLanguage": "id"
+        "inLanguage": "id",
+        "@id": "https://adi3www.fun/id/about/#profile",
+        "isPartOf": {
+          "@id": "https://adi3www.fun/#website"
+        }
       },
       {
         "@type": "BreadcrumbList",

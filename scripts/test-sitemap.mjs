@@ -36,7 +36,8 @@ try {
   write('_routes.json', '{"version":1,"include":["/*"],"exclude":[]}');
   write('_headers', '/hidden/*\n  X-Robots-Tag: noindex');
   write('robots.txt', 'Sitemap: https://adi3www.fun/sitemap.xml\n');
-  write('index.html', page('/') + '<main>Hello</main>');
+  const home = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  write('index.html', home);
   write('404.html', page('/404'));
   write('hidden/index.html', page('/hidden/'));
   write('private/index.html', '<meta content="NoIndex, follow" name="robots">');
@@ -49,7 +50,7 @@ try {
   write('tools/new/index.html', page('/tools/new/'));
   write('id/example/index.html', page('/id/example/'));
   write(article, '---\ntitle: Revised\n---\n\nRevised text.');
-  write('index.html', page('/') + '<main>Hello</main><style>body{color:blue}</style>');
+  write('index.html', home + '<style>body{color:blue}</style>');
   commit('2024-02-01T20:00:00Z');
   const revised = build();
   assert.match(revised, /fun\/<\/loc>\s*<lastmod>2024-01-03/);
@@ -82,6 +83,13 @@ try {
   build();
   assert.ok(!fs.existsSync(path.join(tmp, 'journal/example/index.html')));
   assert.doesNotMatch(read('id/journal/example/index.html'), /rel="alternate"|data-lang-toggle/);
+  const graph = file => JSON.parse(read(file).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'][0];
+  const entry = graph('journal/index.html').blogPost[0];
+  const post = graph('id/journal/example/index.html');
+  assert.equal(entry['@id'], post['@id']);
+  assert.equal(entry.inLanguage, 'id');
+  assert.equal(post.author['@id'], 'https://adi3www.fun/#person');
+  assert.equal(post.author.url, 'https://adi3www.fun/id/about/');
   assert.match(read('journal/index.html'), /href="\/id\/journal\/example\/"/);
   fs.unlinkSync(path.join(tmp, article));
   assert.doesNotMatch(build(), /journal/);

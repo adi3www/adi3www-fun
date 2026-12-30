@@ -70,42 +70,74 @@ function idBody(body) {
     .replace(/href="(\/[^"]*)"/g, (_, url) => 'href="' + localPath(url) + '"');
 }
 
-function localizedHead(head, base, post) {
-  const [t, d] = copy.get(base) || [];
-  const name = { '/tools/be/': 'break even calc', '/tools/dca/': 'dca calc' }[base];
-  const heading = (name ? name + ' | ' : '') + (post ? post.title : (t ? plain(t) : 'journal'));
-  const desc = post ? post.desc : plain(d);
-  const title = heading + ' | adiew';
-  const url = origin + '/id' + base;
-  const metadata = {
-    description: desc, 'og:locale': 'id_ID', 'og:url': url, 'og:title': heading,
-    'og:description': desc, 'twitter:title': heading, 'twitter:description': desc,
-    'og:image:alt': heading, 'twitter:image:alt': heading
-  };
-  return head.replace('<html lang="en">', '<html lang="id">')
-    .replace(/<title>.*?<\/title>/, () => '<title>' + esc(title) + '</title>')
-    .replace(/<link rel="canonical" href="[^"]+">/, '<link rel="canonical" href="' + url + '">')
-    .replace(/<meta (?:property|name)="([^"]+)" content="[^"]*">/g, (tag, name) =>
-      Object.hasOwn(metadata, name) ? tag.replace(/content="[^"]*"/, () => 'content="' + esc(metadata[name]) + '"') : tag)
-    .replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (_, json) => {
-      const data = JSON.parse(json);
-      const [main, crumbs] = data['@graph'];
-      main.url = url;
-      main.inLanguage = 'id';
+// The home page owns the public identity. Translations share its ID, but
+// point to the profile in the reader's language.
+const jsonld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/;
+const homeGraph = JSON.parse(read('index.html').match(jsonld)?.[1] || '{}')['@graph'];
+const site = homeGraph?.find(node => node['@type'] === 'WebSite');
+if (!site?.['@id'] || !site.publisher?.['@id']) throw new Error('Missing WebSite or publisher ID in index.html');
+const person = site.publisher;
+const fragments = { ProfilePage: 'profile', CollectionPage: 'collection', WebApplication: 'app', Blog: 'blog', BlogPosting: 'article' };
+
+function renderHead(head, body, base, lang, post) {
+  const id = lang === 'id';
+  const prefix = id ? '/id' : '';
+  const url = origin + prefix + base;
+  let heading, desc;
+  if (id) {
+    const [t, d] = copy.get(base) || [];
+    const name = { '/tools/be/': 'break even calc', '/tools/dca/': 'dca calc' }[base];
+    heading = (name ? name + ' | ' : '') + (post ? post.title : (t ? plain(t) : 'journal'));
+    desc = post ? post.desc : plain(d);
+    const title = heading + ' | adiew';
+    const metadata = {
+      description: desc, 'og:locale': 'id_ID', 'og:url': url, 'og:title': heading,
+      'og:description': desc, 'twitter:title': heading, 'twitter:description': desc,
+      'og:image:alt': heading, 'twitter:image:alt': heading
+    };
+    head = head.replace('<html lang="en">', '<html lang="id">')
+      .replace(/<title>.*?<\/title>/, () => '<title>' + esc(title) + '</title>')
+      .replace(/<link rel="canonical" href="[^"]+">/, '<link rel="canonical" href="' + url + '">')
+      .replace(/<meta (?:property|name)="([^"]+)" content="[^"]*">/g, (tag, name) =>
+        Object.hasOwn(metadata, name) ? tag.replace(/content="[^"]*"/, () => 'content="' + esc(metadata[name]) + '"') : tag);
+  }
+
+  return head.replace(jsonld, (_, json) => {
+    const data = JSON.parse(json);
+    const [main, crumbs] = data['@graph'];
+    const type = main['@type'];
+    if (!Object.hasOwn(fragments, type)) throw new Error('Unknown schema for ' + base);
+    main.url = url;
+    main.inLanguage = lang;
+    main['@id'] = url + '#' + fragments[type];
+    main.isPartOf = { '@id': post ? origin + prefix + '/journal/#blog' : site['@id'] };
+    const profile = origin + prefix + '/about/';
+    if (type === 'ProfilePage') {
+      // Preserve all four public labels without treating hobbies as job titles.
+      const cards = [...body.matchAll(/<h2\b([^>]*)>\[ ([^\]]+) \]<\/h2>/g)];
+      const roles = cards.map(m => m[2]);
+      const jobs = cards.filter(m => /data-i="about\.(accountant|musician)\.h"/.test(m[1]));
+      main.mainEntity = {
+        ...person, url: profile, description: roles.join(', '),
+        jobTitle: jobs.map(m => m[2]), knowsAbout: main.mainEntity.knowsAbout
+      };
+    } else {
+      main.author = { '@type': 'Person', '@id': person['@id'], name: person.name, url: profile };
+    }
+    if (id) {
       main.description = desc;
-      if (post) {
-        main.headline = heading;
-        main.mainEntityOfPage = url;
-      } else main.name = heading;
+      if (post) main.headline = heading;
+      else main.name = heading;
       const localize = link => link.startsWith(origin + '/') ? origin + localPath(link.slice(origin.length)) : link;
       for (const item of main.mainEntity?.itemListElement || []) item.url = localize(item.url);
       for (const item of crumbs.itemListElement) item.item = localize(item.item);
       crumbs.itemListElement.at(-1).item = url;
       if (post) crumbs.itemListElement.at(-1).name = heading;
       if (base === '/about/') crumbs.itemListElement.at(-1).name = plain('nav.about');
-      return '<script type="application/ld+json">\n  ' +
-        JSON.stringify(data, null, 2).replace(/\n/g, '\n  ').replace(/</g, '\\u003c') + '\n  </script>';
-    });
+    }
+    return '<script type="application/ld+json">\n  ' +
+      JSON.stringify(data, null, 2).replace(/\n/g, '\n  ').replace(/</g, '\\u003c') + '\n  </script>';
+  });
 }
 
 export function renderLocale(html, base, lang, paired = true, post = null) {
@@ -121,10 +153,8 @@ export function renderLocale(html, base, lang, paired = true, post = null) {
   head = head.replace(/\n  <link rel="alternate" hreflang="[^"]+" href="[^"]+">/g, '')
     .replace(/src="\/i18n\.js(?:\?v=\w+)?"/, 'src="/i18n.js?v=' + scriptKey + '"')
     .replace(/href="\/style\.css(?:\?v=\w+)?"/, 'href="/style.css?v=' + cssKey + '"');
-  if (id) {
-    head = localizedHead(head, base, post);
-    body = idBody(body);
-  }
+  if (id) body = idBody(body);
+  head = renderHead(head, body, base, lang, post);
   if (paired) {
     const links = [['en', base], ['id', '/id' + base], ['x-default', base]]
       .map(([code, url]) => '  <link rel="alternate" hreflang="' + code + '" href="' + origin + url + '">');

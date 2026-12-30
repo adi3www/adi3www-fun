@@ -206,7 +206,6 @@ ${nav(withJournal)}
 }
 
 const crumbList = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: ORIGIN + item })) });
-const person = { '@type': 'Person', name: 'adiew', url: ORIGIN + '/' };
 
 function listPage(posts) {
   const cards = posts.length
@@ -236,8 +235,11 @@ ${cards}
     url: '/journal/', ogTitle: 'journal: personal notes and thoughts', ogDesc: 'rare, personal notes from adiew. english and bahasa indonesia.',
     ogType: 'website', robots: posts.length ? 'index, follow, max-image-preview:large' : 'noindex, follow',
     jsonld: { '@context': 'https://schema.org', '@graph': [
-      { '@type': 'Blog', name: 'journal', description: 'rare, personal notes from adiew.', url: ORIGIN + '/journal/', author: person,
-        blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: ORIGIN + p.path, datePublished: p.date, dateModified: p.modified })) },
+      { '@type': 'Blog', name: 'journal', description: 'rare, personal notes from adiew.', url: ORIGIN + '/journal/',
+        blogPost: posts.map((p) => ({
+          '@type': 'BlogPosting', '@id': ORIGIN + p.path + '#article', headline: p.title,
+          url: ORIGIN + p.path, inLanguage: p.lang, datePublished: p.date, dateModified: p.modified
+        })) },
       crumbList([['adiew', '/'], ['journal', '/journal/']])] },
     crumb: '<a href="/">adiew</a> / journal', main });
 }
@@ -262,12 +264,12 @@ function postPage(p, newer, older) {
     </article>
 ${nav}`;
   const posting = { '@type': 'BlogPosting', headline: p.title, description: p.desc, url: ORIGIN + p.path, datePublished: p.date, dateModified: p.modified,
-    author: person, image: ORIGIN + IMAGE, mainEntityOfPage: `${ORIGIN}/journal/${p.slug}/` };
+    image: ORIGIN + IMAGE, mainEntityOfPage: ORIGIN + p.path };
   posting.inLanguage = p.lang;
   return shell({
     withJournal: true,
     title: `${cut(p.title, 52)} | adiew`, desc: p.desc, url: `/journal/${p.slug}/`, ogTitle: cut(p.title, 70), ogDesc: p.desc, ogType: 'article', robots: 'index, follow, max-image-preview:large',
-    extraMeta: `\n  <meta property="article:published_time" content="${p.date}">\n  <meta property="article:modified_time" content="${p.modified}">\n  <meta property="article:author" content="${ORIGIN}/">`,
+    extraMeta: `\n  <meta property="article:published_time" content="${p.date}">\n  <meta property="article:modified_time" content="${p.modified}">\n  <meta property="article:author" content="${ORIGIN}${p.lang === 'id' ? '/id' : ''}/about/">`,
     jsonld: { '@context': 'https://schema.org', '@graph': [posting, crumbList([['adiew', '/'], ['journal', '/journal/'], [p.title, `/journal/${p.slug}/`]])] },
     crumb: `<a href="/">adiew</a> / <a href="/journal/">journal</a> / <span class="crumb-cur">${esc(p.title)}</span>`, main });
 }

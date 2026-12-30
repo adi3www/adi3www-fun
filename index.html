@@ -46,26 +46,39 @@
     "@graph": [
       {
         "@type": "WebSite",
+        "@id": "https://adi3www.fun/#website",
         "name": "adiew",
         "alternateName": "adi3www.fun",
-        "url": "https://adi3www.fun/"
-      },
-      {
-        "@type": "ProfilePage",
-        "name": "adiew — unfiltered mind",
         "url": "https://adi3www.fun/",
-        "mainEntity": {
+        "inLanguage": [
+          "en",
+          "id"
+        ],
+        "publisher": {
           "@type": "Person",
+          "@id": "https://adi3www.fun/#person",
           "name": "adiew",
           "alternateName": "adi3www",
-          "description": "unfiltered mind. accountant, musician and tinkerer.",
-          "url": "https://adi3www.fun/",
+          "url": "https://adi3www.fun/about/",
           "image": "https://adi3www.fun/apple-touch-icon.png",
           "sameAs": [
             "https://x.com/adi3www",
-            "https://pump.fun/u/adi3www",
+            "https://github.com/adi3www",
             "https://open.spotify.com/user/31kq6tck5pgbsc7tm3xl42gslgkq"
           ]
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://adi3www.fun/#webpage",
+        "name": "adiew — unfiltered mind",
+        "url": "https://adi3www.fun/",
+        "inLanguage": "en",
+        "isPartOf": {
+          "@id": "https://adi3www.fun/#website"
+        },
+        "about": {
+          "@id": "https://adi3www.fun/#person"
         }
       }
     ]
