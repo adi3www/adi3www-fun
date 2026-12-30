@@ -30,10 +30,11 @@ assert.equal(person.alternateName, 'adi3www');
 assert.equal(person.url, origin + '/about/');
 assert.ok(person.sameAs.includes('https://github.com/adi3www'));
 assert.ok(person.sameAs.includes('https://x.com/adi3www'));
+assert.ok(person.sameAs.includes('https://pump.fun/u/adi3www'));
 assert.equal(new Set(person.sameAs).size, person.sameAs.length);
 for (const url of person.sameAs) {
   assert.ok(home.html.includes('href="' + url + '"'), 'profile missing from menu ' + url);
-  assert.ok(['x.com', 'github.com', 'open.spotify.com'].includes(new URL(url).hostname), 'unexpected identity link ' + url);
+  assert.ok(['x.com', 'github.com', 'pump.fun', 'open.spotify.com'].includes(new URL(url).hostname), 'unexpected identity link ' + url);
 }
 
 for (const [url, { graph, html }] of pages) {
