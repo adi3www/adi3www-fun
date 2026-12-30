@@ -12,7 +12,7 @@
 - [All tools](https://adi3www.fun/tools/): The calculators run in the browser.
 - [DCA calculator](https://adi3www.fun/tools/dca/): Estimate the new average entry market cap after buying more of a token.
 - [Break-even calculator](https://adi3www.fun/tools/be/): Estimate the gain needed to break even from a loss percentage or market cap.
-- [IP subnet calculator](https://adi3www.fun/tools/ip/): Plan IPv4 and IPv6 subnets, merge CIDR blocks and check cloud reserved addresses.
+- [IP subnet calculator](https://adi3www.fun/tools/ip/): Plan IPv4 and IPv6 subnets, merge CIDR blocks and check cloud reserved addresses in the browser. Copy Link includes the active tab’s inputs.
 
 ## Journal
 
