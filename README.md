@@ -46,8 +46,7 @@ plain html, css and vanilla javascript. no frameworks, no third-party packages. 
 
 ## publishing and checks
 
-- push the source files to `main`. the **Update site indexes** workflow validates and syncs `sitemap.xml`, `llms.txt`, `_routes.json` and the generated journal pages. no extra tokens are required. check the Actions tab for errors and pull any generated commit before the next local edit.
-
+- push the source files to `main`. the [Update site indexes](https://github.com/adi3www/adi3www-fun/actions/workflows/site-index.yml) workflow validates and syncs `sitemap.xml`, `llms.txt`, `_routes.json` and the generated journal pages. it uses the built-in GitHub token and needs permission to push to `main`. check the Actions tab for errors and pull any generated commit before the next local edit.
 - use node 22 or newer and a full Git checkout. `npm run build` (also `npm run journal`) renders the journal, rebuilds [sitemap.xml](https://adi3www.fun/sitemap.xml), [llms.txt](https://adi3www.fun/llms.txt) and the HTML routes, then checks the output before deployment. no runtime requests or credentials are needed to generate these files.
 - add a public page such as `tools/new/index.html` or `id/about/index.html` with a title and a single self-referencing canonical URL on `https://adi3www.fun`. a standalone `name.html` uses `/name`. new pages use the HTML title in the guide unless a custom label is set in `scripts/site-index.mjs`. keep navigation and tool descriptions up to date separately.
 - pages marked noindex, 404 pages, source directories, dotfiles and directories starting with an underscore are excluded. being absent from the sitemap does not restrict access.
