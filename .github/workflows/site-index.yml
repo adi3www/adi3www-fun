@@ -1,0 +1,35 @@
+name: Update site indexes
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: main-site-index
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - name: Generate and validate public indexes
+        run: npm run build
+      - name: Publish only changed generated files
+        run: |
+          git add -A -- sitemap.xml llms.txt _routes.json journal/
+          if git diff --cached --quiet; then
+            echo "Site indexes are current."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh journal pages, sitemap, guide and routes'
+          git push origin HEAD:main
