@@ -16,7 +16,9 @@ concurrency:
 
 jobs:
   check:
-    name: Build and test
+    # Dispatched checks do not count toward a ruleset. Keep their name distinct
+    # from the commit status that reports the verified result to main.
+    name: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/ci/index-') && 'Test generated files' || 'Build and test' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -36,6 +38,9 @@ jobs:
         run: npm run build
       - name: Run all site and calculator tests
         run: npm test
+      - name: Verify generated files are current
+        if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/ci/index-')
+        run: git diff --exit-code HEAD -- sitemap.xml llms.txt _routes.json
       - name: Check for generated changes on main
         id: generated
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -57,6 +62,7 @@ jobs:
     permissions:
       contents: write
       actions: write # Dispatch this workflow on the generated commit.
+      statuses: write # Report only the verified result for that commit.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -87,7 +93,8 @@ jobs:
           ref="refs/heads/$SYNC_BRANCH"
           git -c credential.helper='!gh auth git-credential' push --force-with-lease="$ref:" origin "HEAD:$ref"
           echo "created=true" >> "$GITHUB_OUTPUT"
-      - name: Run the required check on the exact commit
+      - name: Verify the generated commit on its own branch
+        id: verify
         if: steps.stage.outputs.created == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -105,16 +112,34 @@ jobs:
               '.head_sha == $sha and .head_branch == $branch and .event == "workflow_dispatch"' <<< "$run" >/dev/null
             if jq -e '.status == "completed"' <<< "$run" >/dev/null; then
               jq -e '.conclusion == "success"' <<< "$run" >/dev/null
-              gh api "$api/runs/$run_id/jobs" | jq -e \
-                'any(.jobs[]; .name == "Build and test" and .conclusion == "success")' >/dev/null
+              gh api "$api/runs/$run_id/jobs" | jq -e --arg sha "$EXPECTED_SHA" '
+                any(.jobs[];
+                  .name == "Test generated files" and .head_sha == $sha and .conclusion == "success"
+                  and any(.steps[]; .name == "Generate and validate the site" and .conclusion == "success")
+                  and any(.steps[]; .name == "Run all site and calculator tests" and .conclusion == "success")
+                  and any(.steps[]; .name == "Verify generated files are current" and .conclusion == "success")
+                )' >/dev/null
+              echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             sleep 10
           done
-          echo "::error::Timed out waiting for Build and test"
+          echo "::error::Timed out waiting for the generated commit tests"
           exit 1
+      - name: Report the verified build and test result
+        id: report
+        if: success() && steps.verify.outputs.run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ steps.commit.outputs.sha }}
+          VERIFIED_RUN: ${{ steps.verify.outputs.run_id }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$EXPECTED_SHA" \
+            -f context='Build and test' -f state=success \
+            -f description='Build, site tests and generated files verified' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$VERIFIED_RUN" --silent
       - name: Fast-forward main to the tested commit
-        if: success() && steps.stage.outputs.created == 'true'
+        if: success() && steps.report.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_SHA: ${{ steps.commit.outputs.sha }}
