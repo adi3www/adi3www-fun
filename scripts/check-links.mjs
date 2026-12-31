@@ -77,7 +77,7 @@ if (!(expires > Date.now())) errors.add('security.txt is missing a future expira
 
 // Never follow an arbitrary host from page content or an HTTP redirect.
 const hosts = new Set([
-  'github.com', 'open.spotify.com', 'www.youtube.com', 'x.com', 'pump.fun', 'trade.padre.gg', 't.me',
+  'github.com', 'open.spotify.com', 'x.com', 'pump.fun', 'trade.padre.gg', 't.me',
   'www.cloudflare.com', 'www.googletagmanager.com',
   'policies.google.com', 'tools.google.com', 'support.google.com'
 ]);
