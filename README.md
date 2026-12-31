@@ -30,6 +30,7 @@ the links menu on every page. referral links are marked `ref` on the site.
 - [terminal](https://trade.padre.gg/rk/adi3www) (ref)
 - [basedbot](https://t.me/based_eth_bot?start=r_adi3www) (ref)
 - [spotify](https://open.spotify.com/user/31kq6tck5pgbsc7tm3xl42gslgkq)
+- [youtube](https://www.youtube.com/@adi3www)
 
 ## public identity
 

@@ -30,7 +30,8 @@ const LINKS = [
   ['pump.fun', 'https://pump.fun/u/adi3www', true],
   ['terminal', 'https://trade.padre.gg/rk/adi3www', true],
   ['basedbot', 'https://t.me/based_eth_bot?start=r_adi3www', true],
-  ['spotify', 'https://open.spotify.com/user/31kq6tck5pgbsc7tm3xl42gslgkq', false]
+  ['spotify', 'https://open.spotify.com/user/31kq6tck5pgbsc7tm3xl42gslgkq', false],
+  ['youtube', 'https://www.youtube.com/@adi3www', false]
 ];
 
 let n = 0;
