@@ -66,23 +66,17 @@ a {
   transition: background-color 0.12s steps(1), color 0.12s steps(1);
 }
 
-/* Inline links and active controls need a cue in a one-color palette. */
+/* Keep links in prose and active controls distinct without underlines. */
 main p a,
-.crumb a {
-  text-decoration: underline dotted;
-  text-underline-offset: 0.2em;
-}
-
+.crumb a,
 .tab.on,
 .footer-nav a[aria-current="page"] {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  font-weight: bold;
 }
 
 a:hover {
   background: var(--fg);
   color: var(--bg-deep);
-  text-decoration: none;
 }
 
 a:focus-visible,
