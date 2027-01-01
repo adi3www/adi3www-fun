@@ -1,6 +1,7 @@
 // Run with: node scripts/check-site.mjs
 // Dependency-free sanity checks for the static site: metadata, navigation, links and structured data.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +20,7 @@ const PAGES = [
   { file: 'tools/dca/index.html', url: '/tools/dca/', indexed: true, image: '/tools/dca/social-preview.png' },
   { file: 'tools/be/index.html', url: '/tools/be/', indexed: true, image: '/tools/be/social-preview.png' },
   { file: 'tools/ip/index.html', url: '/tools/ip/', indexed: true, image: '/tools/ip/social-preview.png' },
-  { file: 'privacy/index.html', url: '/privacy/', indexed: true, image: '/social-preview.png' },
+  { file: 'privacy/index.html', url: '/privacy/', indexed: true, image: '/privacy/social-preview.png' },
   { file: '404.html', url: null, indexed: false, image: null }
 ];
 
@@ -70,9 +71,18 @@ t('canonical, open graph and twitter tags are complete and agree', () => {
   for (const p of pages.filter((x) => x.indexed)) {
     assert.equal(p.html.match(/rel="canonical" href="([^"]*)"/)[1], ORIGIN + p.url, p.file + ' canonical');
     assert.equal(meta(p.html, 'property', 'og:url'), ORIGIN + p.url, p.file + ' og:url');
-    assert.equal(meta(p.html, 'property', 'og:image'), ORIGIN + p.image, p.file + ' og:image');
-    assert.equal(meta(p.html, 'name', 'twitter:image'), ORIGIN + p.image, p.file + ' twitter:image');
-    assert.ok(exists(p.image.slice(1)), p.file + ' social-preview.png is missing');
+    const png = fs.readFileSync(path.join(ROOT, p.image.slice(1)));
+    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', p.image);
+    assert.equal(png.readUInt32BE(16), 1200, p.image + ' width');
+    assert.equal(png.readUInt32BE(20), 630, p.image + ' height');
+    assert.equal(meta(p.html, 'property', 'og:image:type'), 'image/png', p.file);
+    assert.equal(meta(p.html, 'property', 'og:image:width'), '1200', p.file);
+    assert.equal(meta(p.html, 'property', 'og:image:height'), '630', p.file);
+    assert.equal(meta(p.html, 'name', 'twitter:card'), 'summary_large_image', p.file);
+    const version = createHash('sha256').update(png).digest('hex').slice(0, 10);
+    const imageUrl = ORIGIN + p.image + '?v=' + version;
+    assert.equal(meta(p.html, 'property', 'og:image'), imageUrl, p.file + ' og:image');
+    assert.equal(meta(p.html, 'name', 'twitter:image'), imageUrl, p.file + ' twitter:image');
     for (const k of [['property', 'og:title'], ['property', 'og:description'], ['property', 'og:image:alt'], ['name', 'twitter:title'],
       ['name', 'twitter:description'], ['name', 'twitter:image:alt'], ['name', 'twitter:card']]) {
       assert.ok(meta(p.html, k[0], k[1]), p.file + ' missing ' + k[1]);
