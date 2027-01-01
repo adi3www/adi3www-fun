@@ -29,7 +29,7 @@ select {
   font: inherit;
   color: var(--fg);
   background-color: var(--field);
-  border: 1px dashed var(--dim);
+  border: 1px dashed var(--line);
   border-radius: 0;
 }
 
@@ -42,7 +42,7 @@ textarea {
 select {
   text-overflow: ellipsis;
   padding-right: 2rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a8a8a8' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23e2e2e2' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.7rem center;
   background-size: 0.65rem;
@@ -80,9 +80,9 @@ select:focus-visible {
   padding: 0.15rem 0.5rem;
   font: inherit;
   font-size: 0.8rem;
-  color: var(--dim);
+  color: var(--fg);
   background: none;
-  border: 1px dashed var(--dim);
+  border: 1px dashed var(--line);
   cursor: pointer;
   text-transform: none;
 }
@@ -102,10 +102,6 @@ select:focus-visible {
   border-bottom: 1px dotted rgba(143, 143, 143, 0.35);
 }
 
-.kv .k {
-  color: var(--dim);
-}
-
 .kv .v {
   overflow-wrap: anywhere;
 }
@@ -121,11 +117,11 @@ select:focus-visible {
 }
 
 .bin .n {
-  color: var(--fg);
+  font-weight: bold;
 }
 
 .bin .h {
-  color: var(--dim);
+  opacity: 0.7;
 }
 
 .bin .x {
@@ -138,13 +134,11 @@ select:focus-visible {
 }
 
 .bin i {
-  color: var(--dim);
   font-style: normal;
   opacity: 0.7;
 }
 
 .note {
-  color: var(--dim);
   font-size: 0.85rem;
 }
 
@@ -157,11 +151,6 @@ select:focus-visible {
   margin: 0 0 0.5rem;
   font-size: 0.85rem;
   color: var(--fg);
-}
-
-.warn::before {
-  content: "! ";
-  color: var(--bad);
 }
 
 .summary {
@@ -177,7 +166,6 @@ select:focus-visible {
 .summary span {
   display: block;
   font-size: 0.85rem;
-  color: var(--dim);
 }
 
 .actions {
@@ -206,8 +194,7 @@ table.tbl {
 }
 
 .tbl th {
-  font-weight: normal;
-  color: var(--dim);
+  font-weight: bold;
 }
 
 .tbl td.r,
@@ -230,14 +217,13 @@ table.tbl {
   word-break: break-all;
   color: var(--fg);
   background: var(--field);
-  border: 1px dashed var(--dim);
+  border: 1px dashed var(--line);
 }
 
 h2.sub {
   margin: 1rem 0 0.2rem;
   font-size: 0.9rem;
   font-weight: normal;
-  color: var(--dim);
 }
 
 @media (max-width: 34rem) {

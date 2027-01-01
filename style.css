@@ -1,14 +1,12 @@
-/* global theme variables and safe-area insets */
+/* Sky, hills and moon from the monochrome X banner. */
 :root {
-  --bg: #353535;
-  --bg-deep: #2b2b2b;
-  --fg: #dedede;
-  --dim: #a8a8a8;
-  --link: #efefef;
-  --field: #2b2b2b;
-  --good: #9fd49f;
-  --bad: #e8a0a0;
-  --glow: rgba(222, 222, 222, 0.16);
+  color-scheme: dark;
+  --bg: #1e1e1e;
+  --bg-deep: #111111;
+  --fg: #e2e2e2;
+  --field: #171717;
+  --line: #808080;
+  --glow: rgba(226, 226, 226, 0.16);
 }
 
 * {
@@ -21,6 +19,7 @@
 
 html {
   min-height: 100%;
+  background: var(--bg);
 }
 
 body {
@@ -30,7 +29,6 @@ body {
   min-height: 100dvh;
   padding-top: env(safe-area-inset-top, 0px);
   background-color: var(--bg);
-  background-image: radial-gradient(circle at center, #3b3b3b 0%, var(--bg-deep) 100%);
   color: var(--fg);
   font-family: "Courier New", Courier, "Liberation Mono", monospace;
   font-size: 17px;
@@ -41,19 +39,17 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* subtle crt scanlines overlay */
+/* Keep the CRT texture behind the text so it doesn't dim the type. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 50;
+  z-index: 0;
   background: repeating-linear-gradient(
     to bottom,
-    transparent 0,
-    transparent 2px,
-    rgba(0, 0, 0, 0.12) 3px,
-    rgba(0, 0, 0, 0.12) 4px
+    transparent 0 3px,
+    rgba(0, 0, 0, 0.06) 3px 4px
   );
 }
 
@@ -64,10 +60,23 @@ body::before {
 
 /* shared links and focus states */
 a {
-  color: var(--link);
+  color: var(--fg);
   text-decoration: none;
   padding: 0.08em 0.25em;
   transition: background-color 0.12s steps(1), color 0.12s steps(1);
+}
+
+/* Inline links and active controls need a cue in a one-color palette. */
+main p a,
+.crumb a {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.tab.on,
+.footer-nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 a:hover {
@@ -114,7 +123,6 @@ body.page-sub main {
 .crumb {
   margin: 0;
   font-size: 0.85rem;
-  color: var(--dim);
 }
 
 .crumb a {
@@ -137,7 +145,6 @@ h1 {
 /* typewriter subtitle effect: the text is revealed with clip-path, so no mask block is ever drawn */
 .bio {
   margin: 0.3rem 0 0;
-  color: var(--dim);
 }
 
 .bio .t {
@@ -232,7 +239,7 @@ h1 {
 
 hr {
   border: 0;
-  border-top: 1px dashed var(--dim);
+  border-top: 1px dashed var(--line);
   margin: 2.1rem 0;
   opacity: 0.55;
 }
@@ -256,8 +263,8 @@ hr {
 
 .role-card {
   padding: 1rem 1.15rem;
-  background: rgba(43, 43, 43, 0.75);
-  border: 1px dashed var(--dim);
+  background: var(--field);
+  border: 1px dashed var(--line);
   text-align: left;
 }
 
@@ -265,13 +272,11 @@ hr {
   margin: 0;
   font-size: 1.05rem;
   font-weight: normal;
-  color: var(--link);
 }
 
 .role-card p {
   margin: 0.4rem 0 0;
   font-size: 0.9rem;
-  color: var(--dim);
 }
 
 /* tools index cards */
@@ -284,8 +289,8 @@ hr {
 .tool-card {
   display: block;
   padding: 1rem 1.15rem;
-  background: rgba(43, 43, 43, 0.75);
-  border: 1px dashed var(--dim);
+  background: var(--field);
+  border: 1px dashed var(--line);
   text-align: left;
 }
 
@@ -298,30 +303,21 @@ hr {
 
 .tool-title {
   font-size: 1.1rem;
-  color: var(--link);
 }
 
 .tool-path {
   font-size: 0.8rem;
-  color: var(--dim);
 }
 
 .tool-desc {
   margin: 0.35rem 0 0;
   font-size: 0.9rem;
-  color: var(--dim);
 }
 
 .tool-card:hover {
   background: var(--fg);
   color: var(--bg-deep);
   border-color: var(--fg);
-}
-
-.tool-card:hover .tool-title,
-.tool-card:hover .tool-path,
-.tool-card:hover .tool-desc {
-  color: var(--bg-deep);
 }
 
 /* Shared calculator privacy notice and reset button. */
@@ -354,16 +350,12 @@ hr {
 .tab {
   padding: 0.05em 0.25em;
   font: inherit;
-  color: var(--dim);
+  color: var(--fg);
   background: none;
   border: 0;
   cursor: pointer;
   text-transform: lowercase;
   transition: background-color 0.12s steps(1), color 0.12s steps(1);
-}
-
-.tab.on {
-  color: var(--fg);
 }
 
 .tab:hover {
@@ -381,7 +373,6 @@ hr {
 label {
   display: block;
   font-size: 0.85rem;
-  color: var(--dim);
 }
 
 /* inside the grid, every input sits at the bottom of its row, even if a label wraps */
@@ -403,14 +394,18 @@ input {
   font: inherit;
   color: var(--fg);
   background: var(--field);
-  border: 1px dashed var(--dim);
+  border: 1px dashed var(--line);
   border-radius: 0;
+}
+
+::placeholder {
+  color: var(--fg);
+  opacity: 0.65;
 }
 
 .hint {
   margin: 0;
   font-size: 0.8rem;
-  color: var(--dim);
 }
 
 .big {
@@ -421,7 +416,6 @@ input {
 .big small {
   display: block;
   font-size: 0.85rem;
-  color: var(--dim);
 }
 
 .big strong {
@@ -441,13 +435,15 @@ input {
   font-style: normal;
 }
 
-.good {
-  color: var(--good);
+.row .good,
+.row .bad {
+  font-weight: bold;
 }
 
-.bad,
-.err {
-  color: var(--bad);
+.err::before,
+.warn::before {
+  content: "! ";
+  font-weight: bold;
 }
 
 .row {
@@ -458,13 +454,8 @@ input {
   border-bottom: 1px dotted rgba(143, 143, 143, 0.35);
 }
 
-.row span:first-child {
-  color: var(--dim);
-}
-
 .about {
   font-size: 0.9rem;
-  color: var(--dim);
 }
 
 .about h2 {
@@ -483,7 +474,6 @@ footer {
   margin-top: auto;
   padding: 1.5rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
   font-size: 0.8rem;
-  color: var(--dim);
   text-align: center;
   position: relative;
   z-index: 1;
@@ -502,12 +492,7 @@ footer {
 .footer-nav a,
 .fm summary {
   padding: 0.1em 0.35em;
-  color: var(--dim);
   white-space: nowrap;
-}
-
-.footer-nav a[aria-current="page"] {
-  color: var(--fg);
 }
 
 .footer-nav a:hover,
@@ -553,7 +538,7 @@ footer {
   padding: 0.4rem 0.65rem;
   text-align: left;
   background: var(--bg-deep);
-  border: 1px dashed var(--dim);
+  border: 1px dashed var(--line);
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
   transform: translateX(-50%);
 }
@@ -569,22 +554,12 @@ footer {
   display: block;
   padding: 0.2em 0.45em;
   font-size: 0.85rem;
-  color: var(--link);
   white-space: nowrap;
-}
-
-.fm-menu a:hover {
-  color: var(--bg-deep);
 }
 
 .fm-menu .ref {
   margin-left: 0.3em;
   font-size: 0.7rem;
-  color: var(--dim);
-}
-
-.fm-menu a:hover .ref {
-  color: var(--bg-deep);
 }
 
 /* small screens: drop the [ ] brackets so every item fits on one row (never two), and keep the tap targets comfortable */
@@ -639,12 +614,6 @@ footer p {
 
 footer p a {
   padding: 0;
-  color: var(--dim);
-}
-
-footer p a:hover {
-  background: var(--fg);
-  color: var(--bg-deep);
 }
 
 @media (max-width: 420px) {
@@ -693,11 +662,9 @@ footer p a:hover {
 /* Calculator examples */
 .worked + .worked { margin-top: 1.6rem; }
 .worked .tab {
-  color: var(--link);
   min-height: 2.75rem;
-  border: 1px dashed var(--dim);
+  border: 1px dashed var(--line);
   padding: 0.35em 0.8em;
 }
-.worked .tab:hover { color: var(--bg-deep); }
 .worked .note { color: var(--fg); margin: 0.7em 0 0; }
 .worked strong { color: var(--fg); font-weight: normal; }
