@@ -3,14 +3,16 @@
     return document.getElementById(id);
   };
 
-  // Parse market cap and USD input with optional k, m, or b suffix
+  // Validate the whole amount before removing US thousands separators.
   function num(id) {
-    var s = String($(id).value).replace(/[$,\s]/g, '').toLowerCase();
-    var m = s.match(/^([0-9]*\.?[0-9]+(?:e-?[0-9]+)?)([kmb])?$/);
-    if (!m) {
-      return NaN;
-    }
-    return parseFloat(m[1]) * ({ k: 1e3, m: 1e6, b: 1e9 }[m[2]] || 1);
+    var s = $(id).value.trim().toLowerCase();
+    var m = s.match(/^\$?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(e[+-]?\d+)?\s*([kmb])?$/);
+    if (!m) return NaN;
+    var value = Number(m[1].replace(/,/g, '') + (m[2] || ''));
+    // Reject underflow instead of treating a nonzero amount as zero.
+    if (value === 0 && /[1-9]/.test(m[1])) return NaN;
+    value *= { k: 1e3, m: 1e6, b: 1e9 }[m[3]] || 1;
+    return Number.isFinite(value) ? value : NaN;
   }
 
   // Format compact market cap string
@@ -22,7 +24,7 @@
     ];
     for (var i = 0; i < units.length; i++) {
       if (n >= units[i][0]) {
-        return '$' + (n / units[i][0]).toFixed(2).replace(/\.?0+$/, '') + units[i][1];
+        return '$' + (n / units[i][0]).toFixed(2).replace(/\.00$|(\.\d)0$/, '$1') + units[i][1];
       }
     }
     return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -56,29 +58,41 @@
     }
 
     if (!(avg > 0 && inv > 0 && now > 0 && amt >= 0)) {
-      $('out').innerHTML = '<p class="err">' + 'avg buy, invested and current mc need numbers above 0. new buy can be 0 or more.' + '</p>';
+      $('out').innerHTML = '<p class="err">use numbers above 0, like 1.5k or 1,500. new buy can also be 0.</p>';
       return;
     }
 
-    var units = inv / avg + amt / now;
-    var newAvg = (inv + amt) / units;
-    var chg = (newAvg / avg - 1) * 100;
-    var down = chg <= 0;
+    var total = inv + amt;
+    var held = inv / avg;
+    var added = amt / now;
+    var units = held + added;
+    var newAvg = total / units;
+    var avgChange = (newAvg / avg - 1) * 100;
+    var value = units * now;
+    // At constant supply, buying at the current price leaves dollar P/L unchanged.
+    var change = now / avg - 1;
+    var pnl = inv * change;
+    var vsOld = change * 100;
+    var vsNew = (now / newAvg - 1) * 100;
+    var gain = (newAvg / now - 1) * 100;
+    if (held === 0 || (amt > 0 && added === 0) || newAvg === 0 || value === 0 ||
+        ![total, units, newAvg, avgChange, value, pnl, vsOld, vsNew, gain].every(Number.isFinite)) {
+      $('out').innerHTML = '<p class="err">these values are outside the supported calculation range.</p>';
+      return;
+    }
+    var down = avgChange <= 0;
 
     var html =
       '<p class="big"><small>' + 'your avg buy' + '</small>' +
       '<strong>' + fp(avg) + ' mc → ' + fp(newAvg) + ' mc</strong>' +
-      '<em class="' + (down ? 'good' : 'bad') + '">(' + Math.abs(chg).toFixed(2) + '% ' + (down ? 'lower' : 'higher') + ')</em></p>';
+      '<em class="' + (down ? 'good' : 'bad') + '">(' + Math.abs(avgChange).toFixed(2) + '% ' + (down ? 'lower' : 'higher') + ')</em></p>';
 
-    html += row('total invested', fu(inv + amt));
-    // At constant supply, a purchase at the current price changes exposure,
-    // while the existing dollar P/L is unchanged before fees and slippage.
-    var pnl = inv * (now / avg - 1);
-    html += row('value at current mc', fu(units * now));
+    html += row('total invested', fu(total));
+    html += row('value at current mc', fu(value));
     html += row('profit or loss before fees', (pnl < 0 ? '-' : '') + fu(Math.abs(pnl)), pnl < 0 ? 'bad' : 'good');
-    if (newAvg > now) html += row('gain to break even', pc((newAvg / now - 1) * 100));
-    html += row('current mc vs your old avg', pc((now / avg - 1) * 100), now <= avg ? 'bad' : 'good');
-    html += row('current mc vs your new avg', pc((now / newAvg - 1) * 100), now <= newAvg ? 'bad' : 'good');
+    if (newAvg > now) html += row('gain to break even', pc(gain));
+    html += row('current mc vs your old avg', pc(vsOld), now <= avg ? 'bad' : 'good');
+    html += row('current mc vs your new avg', pc(vsNew), now <= newAvg ? 'bad' : 'good');
     $('out').innerHTML = html;
   }
 
