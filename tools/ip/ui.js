@@ -1,4 +1,4 @@
-import * as ip from './core.js';
+import * as ip from './core.js?v=979d401136';
 
 const $ = (id) => document.getElementById(id);
 
@@ -252,6 +252,7 @@ function runVlsm([netText, reqText, model]) {
   const plan = ip.vlsmPlan(net, reqs, model);
   let html = warnings(parsed.warnings.concat(errors));
   if (plan.error) html += '<p class="err">' + esc(plan.error) + '</p>';
+  if (plan.error && !plan.allocations.length) return html;
 
   const pct = Number((plan.used * 1000n) / plan.total) / 10;
   html += '<p class="summary"><strong>' + esc(`${pct.toFixed(1)}% of ${ip.formatIPv4(net.network) + '/' + net.prefix} used`) + '</strong><span>' +
@@ -259,7 +260,7 @@ function runVlsm([netText, reqText, model]) {
 
   const body = plan.allocations.map((a) => {
     const s = a.net;
-    const range = a.prefix >= 31 ? ip.formatIPv4(s.hostMin) : ip.formatIPv4(s.hostMin) + ' - ' + ip.formatIPv4(s.hostMax);
+    const range = ip.formatIPv4(s.hostMin) + ' - ' + ip.formatIPv4(s.hostMax);
     return '<tr><td>' + esc(a.name) + '</td><td class="r">' + ip.fmtCount(BigInt(a.hosts)) + '</td><td>' + esc(ip.formatIPv4(s.network) + '/' + a.prefix) +
       '</td><td>' + esc(range) + '</td><td class="r">' + ip.fmtCount(a.usable) + '</td><td class="r">' + ip.fmtCount(a.spare) + '</td></tr>';
   });

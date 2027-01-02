@@ -378,42 +378,31 @@ export function reverseZones(net, limit = 16) {
 
 // ------------------------------------------------------------------ cloud providers (ipv4 subnets)
 
+// Reserved addresses at each end of a subnet (primary IPv4 ranges for GCP).
 const CLOUDS = [
-  { id: 'std', label: 'standard', reserved: 2, min: null, max: 30 },
-  { id: 'aws', label: 'aws vpc', reserved: 5, min: 16, max: 28 },
-  { id: 'azure', label: 'azure vnet', reserved: 5, min: 2, max: 29 },
-  { id: 'gcp', label: 'google cloud', reserved: 4, min: null, max: 29 }
-];
+  { id: 'std', label: 'standard', leading: 1, trailing: 1, min: 0, max: 30 },
+  { id: 'aws', label: 'aws vpc', leading: 4, trailing: 1, min: 16, max: 28 },
+  { id: 'azure', label: 'azure vnet', leading: 4, trailing: 1, min: 2, max: 29 },
+  { id: 'gcp', label: 'google cloud', leading: 2, trailing: 2, min: 4, max: 29 }
+].map((c) => ({ ...c, reserved: c.leading + c.trailing }));
 
 export const CLOUD_IDS = CLOUDS.map((c) => c.id);
+
+function cloudPrefixError(c, prefix) {
+  if (c.id === 'std') return '';
+  if (prefix > c.max) return 'too small (smallest is /' + c.max + ')';
+  if (prefix < c.min) return 'too large (largest is /' + c.min + ')';
+  return '';
+}
 
 export function cloudInfo(prefix) {
   const size = ONE << BigInt(32 - prefix);
   return CLOUDS.map((c) => {
-    let usable = null;
-    let ok = true;
-    let why = '';
-    if (c.id === 'std') {
-      usable = prefix === 32 ? 1n : prefix === 31 ? 2n : size - 2n;
-    } else {
-      if (prefix > c.max) {
-        ok = false;
-        why = 'too small (smallest is /' + c.max + ')';
-      } else if (c.min !== null && prefix < c.min) {
-        ok = false;
-        why = 'too large (largest is /' + c.min + ')';
-      } else {
-        usable = size - BigInt(c.reserved);
-      }
-    }
-    return { id: c.id, label: c.label, reserved: c.id === 'std' ? (prefix >= 31 ? 0 : 2) : c.reserved, usable, ok, why };
+    const why = cloudPrefixError(c, prefix);
+    const reserved = c.id === 'std' && prefix >= 31 ? 0 : c.reserved;
+    const usable = why ? null : size - BigInt(reserved);
+    return { id: c.id, label: c.label, reserved, usable, ok: !why, why };
   });
-}
-
-function reservedFor(model) {
-  if (model === 'aws' || model === 'azure') return 5;
-  if (model === 'gcp') return 4;
-  return 2;
 }
 
 // ------------------------------------------------------------------ split, supernet, vlsm
@@ -452,9 +441,13 @@ function log2Pow(size) {
 
 export function vlsmPlan(parent, requests, model = 'std') {
   if (parent.family !== 4) fail('the vlsm planner supports ipv4 only (in ipv6 you simply hand out /64s)');
-  const reserve = reservedFor(model);
   const cloud = CLOUDS.find((c) => c.id === model) || CLOUDS[0];
-  const maxPrefix = cloud.max;
+  const reserve = cloud.reserved;
+  const parentError = cloudPrefixError(cloud, parent.prefix);
+  if (parentError) {
+    const error = 'parent /' + parent.prefix + ' is ' + parentError + ' for ' + cloud.label;
+    return { allocations: [], free: [], error, reserve, used: 0n, total: parent.size };
+  }
   const parentEnd = parent.last;
 
   const wanted = requests
@@ -466,9 +459,13 @@ export function vlsmPlan(parent, requests, model = 'std') {
   let error = '';
   for (const r of wanted) {
     const need = BigInt(r.hosts) + BigInt(reserve);
-    let blockBits = need <= 1n ? 0 : (need - 1n).toString(2).length;
-    let prefix = 32 - blockBits;
-    if (prefix > maxPrefix) prefix = maxPrefix;
+    const blockBits = need <= 1n ? 0 : (need - 1n).toString(2).length;
+    const prefix = Math.min(32 - blockBits, cloud.max);
+    const why = cloudPrefixError(cloud, prefix);
+    if (why) {
+      error = '"' + r.name + '" needs a /' + prefix + ' which is ' + why + ' for ' + cloud.label;
+      break;
+    }
     if (prefix < parent.prefix) {
       error = '"' + r.name + '" needs a /' + prefix + ' which is bigger than the parent /' + parent.prefix;
       break;
@@ -480,14 +477,16 @@ export function vlsmPlan(parent, requests, model = 'std') {
       break;
     }
     const net = calcNetwork({ family: 4, addr: start, prefix });
-    const usableReal = size - BigInt(reserve);
+    net.hostMin = net.network + BigInt(cloud.leading);
+    net.hostMax = net.last - BigInt(cloud.trailing);
+    net.usable = net.hostMax - net.hostMin + 1n;
     allocations.push({
       name: r.name,
       hosts: r.hosts,
       prefix,
       net,
-      usable: usableReal < 0n ? 0n : usableReal,
-      spare: usableReal - BigInt(r.hosts)
+      usable: net.usable,
+      spare: net.usable - BigInt(r.hosts)
     });
     cursor = start + size;
   }

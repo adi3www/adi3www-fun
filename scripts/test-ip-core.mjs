@@ -143,6 +143,56 @@ t('vlsm plan: cloud reserve and not enough room', () => {
   assert.throws(() => ip.vlsmPlan(net('2001:db8::/32'), [], 'std'), ip.ParseError);
 });
 
+t('vlsm usable ranges match the model, including the next subnet', () => {
+  for (const [model, prefix, hosts, first, last] of [
+    ['std', 28, 14, 1, 14],
+    ['aws', 28, 11, 4, 14],
+    ['azure', 29, 3, 4, 6],
+    ['gcp', 29, 4, 2, 5]
+  ]) {
+    const plan = ip.vlsmPlan(net('10.0.0.0/24'), [{ name: 'full', hosts }, { name: 'next', hosts: hosts - 1 }], model);
+    assert.equal(plan.error, '');
+    assert.equal(plan.allocations.length, 2);
+    for (const [i, a] of plan.allocations.entries()) {
+      assert.equal(a.prefix, prefix);
+      const offset = i * 2 ** (32 - prefix);
+      assert.equal(f4(a.net.hostMin), '10.0.0.' + (offset + first), model);
+      assert.equal(f4(a.net.hostMax), '10.0.0.' + (offset + last), model);
+      assert.equal(a.net.hostMax - a.net.hostMin + 1n, a.usable);
+      assert.equal(a.net.usable, a.usable);
+      assert.equal(a.spare, a.usable - BigInt(a.hosts));
+    }
+    assert.equal(plan.allocations[0].spare, 0n);
+    const larger = ip.vlsmPlan(net('10.0.0.0/24'), [{ name: 'extra', hosts: hosts + 1 }], model);
+    assert.equal(larger.allocations[0].prefix, prefix - 1);
+  }
+});
+
+t('vlsm and cloudInfo agree on IPv4 prefix limits', () => {
+  for (const [model, min, max, reserved] of [['aws', 16, 28, 5], ['azure', 2, 29, 5], ['gcp', 4, 29, 4]]) {
+    for (const prefix of [min - 1, min, max, max + 1]) {
+      const info = ip.cloudInfo(prefix).find((c) => c.id === model);
+      const ok = prefix >= min && prefix <= max;
+      assert.equal(info.ok, ok, model + ' /' + prefix);
+      const parent = net('64.0.0.0/' + prefix);
+      const hosts = ok ? Number(parent.size) - reserved : 1;
+      const plan = ip.vlsmPlan(parent, [{ name: 'test', hosts }], model);
+      if (ok) {
+        assert.equal(plan.error, '');
+        assert.equal(plan.allocations[0].prefix, prefix);
+        assert.equal(plan.allocations[0].usable, info.usable);
+      } else {
+        assert.ok(plan.error.includes(info.why), model + ' /' + prefix);
+        assert.equal(plan.allocations.length, 0);
+        assert.equal(plan.used, 0n);
+      }
+    }
+    const oversized = ip.vlsmPlan(net('64.0.0.0/' + min), [{ name: 'extra', hosts: 2 ** (32 - min) - reserved + 1 }], model);
+    assert.match(oversized.error, /too large/);
+    assert.equal(oversized.allocations.length, 0);
+  }
+});
+
 t('range to cidr', () => {
   const r = (a, b) => ip.rangeToCidr(ip.parseAddress(a).value, ip.parseAddress(b).value, 4).map(cidr);
   assert.deepEqual(r('192.168.1.0', '192.168.1.255'), ['192.168.1.0/24']);

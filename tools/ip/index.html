@@ -143,7 +143,7 @@
           <option value="std">standard (network + broadcast)</option>
           <option value="aws">aws vpc (5 reserved)</option>
           <option value="azure">azure vnet (5 reserved)</option>
-          <option value="gcp">google cloud (4 reserved)</option>
+          <option value="gcp">google cloud (primary, 4 reserved)</option>
         </select>
       </label>
       <p class="hint">the planner places the biggest subnets first so nothing fragments, and shows what is left.</p>
@@ -196,7 +196,7 @@
       <h2>how it works</h2>
       <p>an address and a netmask are just numbers. the network address is the address with all host bits set to zero (address and netmask). the last address is the address with all host bits set to one. in the binary rows, bright bits belong to the network, dim bits to the host, and highlighted bits are the ones a split borrows.</p>
       <p>classful networks (class a, b, c) were retired by cidr in 1993, so there is no default mask here. no mask simply means a single host. a /31 is a valid two-host link (RFC 3021) and a /32 is one host. in ipv6 there is no broadcast, every address in the block is usable, and a /64 is the normal size for a lan.</p>
-      <p>cloud providers hold back addresses in every subnet: aws and azure reserve 5, google cloud reserves 4. the smallest subnet is /28 on aws and /29 on azure and google cloud. the vlsm planner and the calc tab use these numbers.</p>
+      <p>aws (/16 to /28) and azure (/2 to /29) reserve the first four addresses and the last one. google cloud primary ranges (/4 to /29) reserve the first two and last two. the planner checks subnet sizes. confirm address block availability with your provider.</p>
       <p>your network. your business. this page uses no google analytics. typing leaves the address bar unchanged. copy link creates a link with your inputs, including subnet names. clear all resets every calculator tab. links already shared and clipboard contents stay intact.</p>
       <p>inspired by the classic ipcalc by krischan jodies (jodies.de/ipcalc), rebuilt from the public rfcs with ipv6, vlsm and cloud rules added. results are for planning, double check before you change a production network. see also: <a href="/tools/dca/">dca calc</a>, <a href="/tools/be/">break even calc</a>.</p>
     </section>
@@ -223,7 +223,7 @@
     <p>© 2026 <a href="/">adiew</a></p>
   </footer>
 
-  <script type="module" src="/tools/ip/ui.js?v=9e266a5924"></script>
+  <script type="module" src="/tools/ip/ui.js?v=b8a788215c"></script>
   <script type="module" src="/tools/examples.js?v=db01890130"></script>
 </body>
 </html>
